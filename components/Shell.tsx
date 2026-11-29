@@ -1,16 +1,30 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
-import { useUser } from '@/lib/store';
+import { useEffect, useState } from 'react';
+import { today, useUser } from '@/lib/store';
 
 const NAV = [
   { href: '/', label: 'Início' },
   { href: '/estudo/', label: 'Meu estudo' },
   { href: '/leis/', label: 'Leis' },
+  { href: '/flashcards/', label: 'Flashcards' },
+  { href: '/questoes/', label: 'Questões' },
   { href: '/juris/', label: 'Jurisprudência' },
   { href: '/busca/', label: 'Busca' },
 ];
+
+/** Cartões já estudados que vencem hoje (os novos não entram na conta). */
+function useDueCount(): number {
+  const cards = useUser((u) => u.cards);
+  const suspended = useUser((u) => u.suspended);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const t = today();
+    setN(Object.entries(cards).filter(([id, c]) => c.due <= t && !suspended[id]).length);
+  }, [cards, suspended]);
+  return n;
+}
 
 /** Aplica as preferências (tema, tamanho da fonte, modo foco) ao documento. */
 function useApplySettings() {
@@ -27,6 +41,7 @@ function useApplySettings() {
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   useApplySettings();
+  const due = useDueCount();
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href) || (href === '/leis/' && path.startsWith('/lei/')));
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)]">
@@ -47,6 +62,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               className={`flex min-h-tap items-center whitespace-nowrap rounded-[10px] px-3 text-sm font-medium text-onb no-underline hover:bg-white/10 lg:text-base ${active(n.href) ? 'bg-bind2 shadow-[inset_3px_0_0_var(--acc)]' : ''}`}
             >
               {n.label}
+              {n.href === '/flashcards/' && due > 0 && (
+                <span className="ml-2 rounded-full bg-acc px-2 text-xs font-semibold" style={{ color: 'var(--on-acc)' }} aria-label={`${due} para revisar hoje`}>{due}</span>
+              )}
             </Link>
           ))}
         </nav>

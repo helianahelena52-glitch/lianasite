@@ -4,6 +4,7 @@
  * Hoje persiste em localStorage; a etapa 6 troca o armazenamento (IndexedDB + sincronização) sem mudar esta API.
  */
 import { useSyncExternalStore } from 'react';
+import { review, type CardState, type Rating } from '@/src/study/fsrs';
 
 export type HlColor = 'yellow' | 'green' | 'blue' | 'pink';
 export interface Highlight { s: number; e: number; c: HlColor }
@@ -22,10 +23,47 @@ export interface UserState {
   hl: Record<string, Highlight[]>;
   last?: { law: string; art: string; label: string };
   settings: Settings;
+  // ----- estudo (etapa 5) -----
+  /** id do cartão → estado no agendador (FSRS). */
+  cards: Record<string, CardState>;
+  /** Texto editado de um cartão gerado (id → frente/verso). */
+  cardEdits: Record<string, { front: string; back: string }>;
+  /** Cartões criados pelo usuário. */
+  custom: Record<string, CustomCard>;
+  /** Cartões suspensos (não aparecem nas revisões). */
+  suspended: Record<string, 1>;
+  /** Respostas às questões (as mais recentes; limitado). */
+  answers: Answer[];
+  /** Caderno de erros: dispositivo (ou súmula) → vezes que errou desde o último acerto. */
+  errs: Record<string, number>;
+  /** Banco de questões próprias. */
+  myQuestions: Record<string, MyQuestion>;
+}
+
+export interface CustomCard { id: string; front: string; back: string; law?: string; unit?: string; created: string }
+export interface Answer { key: string; type: string; law: string; unit?: string; prec?: string; ok: boolean; at: string; ms?: number; exam?: string }
+export interface MyQuestion {
+  id: string;
+  banca?: string;
+  ano?: number;
+  cargo?: string;
+  law?: string;
+  unit?: string;
+  stem: string;
+  /** 'ce' = certo/errado; 'mc' = múltipla escolha. */
+  kind: 'ce' | 'mc';
+  options: string[];
+  answer: number;
+  comment?: string;
+  created: string;
 }
 
 const KEY = 'vmv:user';
-const EMPTY: UserState = { v: 1, read: {}, bulk: {}, notes: {}, fav: {}, hot: {}, hl: {}, settings: { size: 17, theme: 'auto', focus: false, goal: 10 } };
+const EMPTY: UserState = {
+  v: 1, read: {}, bulk: {}, notes: {}, fav: {}, hot: {}, hl: {}, settings: { size: 17, theme: 'auto', focus: false, goal: 10 },
+  cards: {}, cardEdits: {}, custom: {}, suspended: {}, answers: [], errs: {}, myQuestions: {},
+};
+const MAX_ANSWERS = 5000;
 
 let state: UserState = EMPTY;
 let loaded = false;
@@ -139,6 +177,57 @@ export const actions = {
   },
   setLast: (last: UserState['last']) => set((s) => (s.last?.art === last?.art && s.last?.law === last?.law ? s : { ...s, last })),
   setSettings: (p: Partial<Settings>) => set((s) => ({ ...s, settings: { ...s.settings, ...p } })),
+  // ----- flashcards -----
+  rateCard: (id: string, g: Rating) => set((s) => ({ ...s, cards: { ...s.cards, [id]: review(s.cards[id], g, today()) } })),
+  editCard: (id: string, front: string, back: string) => set((s) => ({ ...s, cardEdits: { ...s.cardEdits, [id]: { front, back } } })),
+  resetCardEdit(id: string) {
+    set((s) => {
+      const cardEdits = { ...s.cardEdits };
+      delete cardEdits[id];
+      return { ...s, cardEdits };
+    });
+  },
+  saveCustomCard(c: Omit<CustomCard, 'created'> & { created?: string }) {
+    set((s) => ({ ...s, custom: { ...s.custom, [c.id]: { ...c, created: c.created ?? today() } } }));
+  },
+  deleteCustomCard(id: string) {
+    set((s) => {
+      const custom = { ...s.custom };
+      const cards = { ...s.cards };
+      delete custom[id];
+      delete cards[`custom:${id}`];
+      return { ...s, custom, cards };
+    });
+  },
+  toggleSuspend: (id: string) => set((s) => ({ ...s, suspended: toggle(s.suspended, id) })),
+  // ----- questões -----
+  answer(a: Omit<Answer, 'at'>) {
+    set((s) => {
+      const errs = { ...s.errs };
+      const k = a.unit ?? a.prec;
+      if (k) {
+        if (a.ok) delete errs[k];
+        else errs[k] = (errs[k] ?? 0) + 1;
+      }
+      const answers = [...s.answers, { ...a, at: new Date().toISOString() }].slice(-MAX_ANSWERS);
+      return { ...s, answers, errs };
+    });
+  },
+  clearErr(k: string) {
+    set((s) => {
+      const errs = { ...s.errs };
+      delete errs[k];
+      return { ...s, errs };
+    });
+  },
+  saveMyQuestion: (q: MyQuestion) => set((s) => ({ ...s, myQuestions: { ...s.myQuestions, [q.id]: q } })),
+  deleteMyQuestion(id: string) {
+    set((s) => {
+      const myQuestions = { ...s.myQuestions };
+      delete myQuestions[id];
+      return { ...s, myQuestions };
+    });
+  },
   /** Backup / restauração (exportar e importar JSON). */
   exportJson: () => JSON.stringify(getState()),
   importJson(json: string) {

@@ -89,6 +89,7 @@ export function exportSite(dataDir: string, outDir: string): ExportStats {
   mkdirSync(join(outDir, 'laws'), { recursive: true });
   mkdirSync(join(outDir, 'search'), { recursive: true });
   mkdirSync(join(outDir, 'history'), { recursive: true });
+  mkdirSync(join(outDir, 'study'), { recursive: true });
   let bytes = 0;
   const write = (rel: string, data: unknown) => {
     const s = JSON.stringify(data);
@@ -189,6 +190,13 @@ export function exportSite(dataDir: string, outDir: string): ExportStats {
     };
     write(`laws/${law.id}/index.json`, index);
     write(`search/${law.id}.json`, units.filter((u) => u.text && !u.revoked).map((u) => [u.id, u.cite, u.text]));
+    // Estudo: [id, artigo, citação, texto do "pai" (contexto), texto].
+    const uIndex = unitIndex.get(law.id)!;
+    write(`study/${law.id}.json`, units.filter((u) => u.text && !u.revoked && u.text.length > 25).map((u) => {
+      const parent = u.parentId ? uIndex.get(u.parentId) : undefined;
+      const lead = parent && u.kind !== 'par' ? cut((parent.kind === 'art' ? '' : parent.label + ' ') + parent.text, 220) : '';
+      return [u.id, u.artKey, u.cite, lead, u.text];
+    }));
     catalog.push({ id: law.id, short: law.short, title: law.title, group: law.group, url: law.url, arts: law.arts.filter((a) => !a.stub).length, updatedAt: law.updatedAt, collectedAt: law.collectedAt });
   }
   const order = new Map(CATALOG.map((c, i) => [c.id, i]));
