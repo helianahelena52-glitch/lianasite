@@ -14,7 +14,7 @@
     "db:build": "tsx scripts/build-db.ts",
     "site:data": "tsx scripts/export-site.ts",
     "dev": "npm run site:data && next dev",
-    "build": "npm run site:data && next build",
+    "build": "npm run site:data && next build && tsx scripts/build-sw.ts",
     "start": "npx serve out",
     "test:e2e": "playwright test"
   },
@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@supabase/supabase-js": "^2.119.2",
     "linkedom": "^0.18.15",
     "next": "^15.5.29",
     "react": "^19.1.1",

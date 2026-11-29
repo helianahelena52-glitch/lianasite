@@ -5,6 +5,12 @@ import './globals.css';
 export const metadata: Metadata = {
   title: { default: 'Vade Mecum Vivo', template: '%s · Vade Mecum Vivo' },
   description: 'Legislação brasileira com as remissões abertas ao lado, checklist de leitura, flashcards e questões.',
+  manifest: '/manifest.webmanifest',
+  icons: {
+    icon: [{ url: '/icons/icon.svg', type: 'image/svg+xml' }, { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }],
+    apple: '/icons/apple-touch-icon.png',
+  },
+  appleWebApp: { capable: true, title: 'Vade Mecum', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
@@ -17,7 +23,7 @@ export const viewport: Viewport = {
 };
 
 // Aplica tema, tamanho e modo foco antes da primeira pintura (evita "piscar").
-const BOOT = `try{var s=JSON.parse(localStorage.getItem('vmv:user')||'{}').settings||{};var d=document.documentElement;if(s.theme&&s.theme!=='auto')d.setAttribute('data-theme',s.theme);if(s.size)d.style.setProperty('--reader-size',s.size+'px');if(s.focus)d.setAttribute('data-focus','1')}catch(e){}`;
+const BOOT = `try{var s=JSON.parse(localStorage.getItem('vmv:settings')||'null')||(JSON.parse(localStorage.getItem('vmv:user')||'{}').settings)||{};var d=document.documentElement;if(s.theme&&s.theme!=='auto')d.setAttribute('data-theme',s.theme);if(s.size)d.style.setProperty('--reader-size',s.size+'px');if(s.focus)d.setAttribute('data-focus','1')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

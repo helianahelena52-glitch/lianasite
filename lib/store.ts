@@ -5,6 +5,8 @@
  */
 import { useSyncExternalStore } from 'react';
 import { review, type CardState, type Rating } from '@/src/study/fsrs';
+import { mergeStates } from './backup';
+import { idbGet, idbSet } from './persist';
 
 export type HlColor = 'yellow' | 'green' | 'blue' | 'pink';
 export interface Highlight { s: number; e: number; c: HlColor }
@@ -65,30 +67,105 @@ const EMPTY: UserState = {
 };
 const MAX_ANSWERS = 5000;
 
+/** Preferências espelhadas no localStorage (o script de boot aplica tema e fonte antes da 1ª pintura). */
+const SETTINGS_KEY = 'vmv:settings';
+const IDB_KEY = 'user';
+
 let state: UserState = EMPTY;
 let loaded = false;
+let hydrated = false;
 const subs = new Set<() => void>();
+/** Ouvintes de mudanças (a sincronização usa para saber o que mudou). */
+const commitListeners = new Set<(prev: UserState, next: UserState, origin: 'local' | 'remote') => void>();
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('vmv') : null;
 
+const normalize = (o: Partial<UserState>): UserState => ({ ...EMPTY, ...o, settings: { ...EMPTY.settings, ...o.settings } });
+const notify = () => subs.forEach((f) => f());
+
+/**
+ * Carrega o estado. Ordem: dados antigos no localStorage (migração da versão anterior, que guardava tudo lá)
+ * → IndexedDB. Enquanto o IndexedDB não responde, as preferências do espelho já valem.
+ */
 function load() {
   if (loaded || typeof window === 'undefined') return;
   loaded = true;
+  let legacy: UserState | null = null;
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) state = { ...EMPTY, ...JSON.parse(raw), settings: { ...EMPTY.settings, ...JSON.parse(raw).settings } };
+    if (raw) legacy = normalize(JSON.parse(raw));
+    const s = window.localStorage.getItem(SETTINGS_KEY);
+    if (!legacy && s) state = normalize({ settings: JSON.parse(s) });
   } catch {
-    /* navegador sem armazenamento: segue em memória */
+    /* sem armazenamento: segue em memória */
   }
+  if (legacy) {
+    state = legacy;
+    hydrated = true;
+    // Migra para o IndexedDB e só então remove do localStorage.
+    idbSet(IDB_KEY, legacy).then((ok) => {
+      if (ok) {
+        try {
+          window.localStorage.removeItem(KEY);
+          window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(legacy!.settings));
+        } catch {
+          /* nada */
+        }
+      }
+    });
+    return;
+  }
+  idbGet<UserState>(IDB_KEY).then((v) => {
+    hydrated = true;
+    if (v) state = normalize(v);
+    notify();
+  });
 }
 
-function commit(next: UserState) {
-  state = next;
+let writing: Promise<unknown> = Promise.resolve();
+function persist(s: UserState) {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(state));
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s.settings));
   } catch {
-    /* sem armazenamento disponível */
+    /* nada */
   }
-  subs.forEach((f) => f());
+  // Grava em sequência (a última gravação sempre vence).
+  writing = writing.then(() => idbSet(IDB_KEY, s)).then(() => channel?.postMessage('changed'));
 }
+
+function commit(next: UserState, origin: 'local' | 'remote' = 'local') {
+  const prev = state;
+  state = next;
+  persist(next);
+  notify();
+  commitListeners.forEach((f) => f(prev, next, origin));
+}
+
+if (channel)
+  channel.onmessage = () => {
+    // Outra aba gravou: relê do IndexedDB.
+    idbGet<UserState>(IDB_KEY).then((v) => {
+      if (v) {
+        state = normalize(v);
+        notify();
+      }
+    });
+  };
+
+/** Espera a última gravação terminar (testes, antes de sair da página). */
+export const flush = () => writing;
+
+/** O estado já foi lido do armazenamento? (antes disso, as telas mostram o estado vazio) */
+export const isHydrated = () => hydrated;
+
+export function onCommit(f: (prev: UserState, next: UserState, origin: 'local' | 'remote') => void) {
+  commitListeners.add(f);
+  return () => commitListeners.delete(f);
+}
+
+/** Substitui o estado inteiro vindo da sincronização (não dispara novo envio). */
+export const replaceFromRemote = (next: UserState) => commit(normalize(next), 'remote');
+
+if (typeof window !== 'undefined') (window as unknown as { __vmv: unknown }).__vmv = { getState: () => getState(), flush };
 
 export const today = () => {
   const d = new Date();
@@ -98,18 +175,14 @@ export const today = () => {
 function subscribe(f: () => void) {
   load();
   subs.add(f);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      loaded = false;
-      load();
-      subs.forEach((g) => g());
-    }
-  };
-  window.addEventListener('storage', onStorage);
   return () => {
     subs.delete(f);
-    window.removeEventListener('storage', onStorage);
   };
+}
+
+/** Hook: o estado já foi lido do armazenamento. */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(subscribe, isHydrated, () => false);
 }
 
 export function getState(): UserState {
@@ -229,10 +302,11 @@ export const actions = {
     });
   },
   /** Backup / restauração (exportar e importar JSON). */
-  exportJson: () => JSON.stringify(getState()),
-  importJson(json: string) {
-    const o = JSON.parse(json) as Partial<UserState>;
-    if (o.v !== 1) throw new Error('Arquivo de backup inválido.');
-    commit({ ...EMPTY, ...o, settings: { ...EMPTY.settings, ...o.settings } });
+  /** Restaura um backup: substitui tudo ou junta ao que já existe. */
+  restore(incoming: UserState, mode: 'replace' | 'merge') {
+    const inc = normalize(incoming);
+    commit(mode === 'replace' ? inc : mergeStates(getState(), inc));
   },
+  /** Apaga todo o progresso deste aparelho (mantém as preferências de leitura). */
+  resetAll: () => commit({ ...EMPTY, settings: getState().settings }),
 };

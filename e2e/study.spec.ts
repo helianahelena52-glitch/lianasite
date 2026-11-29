@@ -42,7 +42,7 @@ test.describe('flashcards', () => {
     // Os 3 cartões novos de hoje já foram estudados; o que errou e depois acertou não está vencido.
     await page.getByRole('button', { name: 'Voltar' }).click();
     await expect(page.getByText(/0 para revisar · 0 novos hoje/)).toBeVisible();
-    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('vmv:user')!));
+    const st = await page.evaluate(() => (window as unknown as { __vmv: { getState: () => any } }).__vmv.getState());
     expect(Object.keys(st.cards)).toHaveLength(3);
   });
 
@@ -176,7 +176,7 @@ test.describe('questões', () => {
     expect(JSON.stringify(bodies[1])).toContain(legalText.slice(0, 40).replace(/"/g, '\\"'));
     expect(JSON.stringify(bodies[1])).toContain('Pode desistir em 7 dias');
     // Nota ≥ 6 conta como acerto nas estatísticas.
-    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('vmv:user')!));
+    const st = await page.evaluate(() => (window as unknown as { __vmv: { getState: () => any } }).__vmv.getState());
     expect(st.answers.at(-1)).toMatchObject({ type: 'disc', ok: true });
   });
 

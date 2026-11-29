@@ -2,7 +2,7 @@
 
 Legislação brasileira com **as remissões abertas ao lado**. Quando o texto diz "conforme o inciso I do § 1º deste artigo" ou "nos termos do art. 373, § 1º, do CPC", o dispositivo citado aparece na margem (ou logo abaixo, no celular), sem você precisar voltar páginas ou trocar de lei. Além disso: checklist de leitura, flashcards com repetição espaçada e questões geradas da letra da lei.
 
-> **Status:** etapas 1 a 5 de 6 concluídas: parser e motor de remissões; coleta, banco, histórico e jurisprudência; leitor (Next.js, páginas estáticas); checklist de leitura; flashcards e questões. Veja [o plano](#plano-de-etapas).
+> **Status:** etapas 1 a 6 implementadas: parser e motor de remissões; coleta, banco, histórico e jurisprudência; leitor (Next.js, páginas estáticas); checklist; flashcards e questões; armazenamento no IndexedDB, backup, PWA offline e sincronização com o Supabase (pronta; falta ligar com as chaves do projeto). Veja [o plano](#plano-de-etapas).
 
 ## Como rodar
 
@@ -23,10 +23,35 @@ npm run db:build      # monta data/vademecum.sqlite a partir de data/
 O site é 100% estático (`output: 'export'`): cada lei vira uma página gerada no build, e o texto completo fica em blocos JSON em `public/data/` (gerados de `data/` por `npm run site:data`, que roda antes do `next build`).
 
 1. Envie o repositório para o GitHub.
-2. Em vercel.com → *Add New Project* → importe o repositório. O Vercel detecta Next.js; o comando de build é `npm run build` e não há variáveis de ambiente.
+2. Em vercel.com → *Add New Project* → importe o repositório. O Vercel detecta Next.js; o comando de build é `npm run build` (que também gera o service worker do PWA).
 3. Node 22.13 ou mais novo (definido em `package.json` → `engines`).
+4. Opcional — contas e sincronização: em *Settings → Environment Variables*, defina as variáveis da seção [Contas e sincronização](#contas-e-sincronização-supabase). Sem elas o site funciona normalmente, só que sem login.
 
 A cada coleta semanal que altera `data/`, o Vercel publica de novo automaticamente.
+
+## Contas e sincronização (Supabase)
+
+Sem conta, tudo funciona no navegador (IndexedDB), com backup em arquivo em **Conta e backup**. Com conta, o progresso (lidos, anotações, grifos, favoritos, flashcards, respostas, questões próprias, preferências) sincroniza entre aparelhos.
+
+Como funciona: cada item do progresso é um registro na tabela `user_records`; entre aparelhos vence a alteração mais recente de cada item (o banco recusa gravar uma versão mais antiga por cima de uma mais nova). As mudanças feitas offline ficam numa fila e sobem quando a conexão volta. Na primeira entrada numa conta, o que está na conta é baixado e o que só existe no aparelho é enviado. Cada pessoa só enxerga os próprios registros (Row Level Security).
+
+Para ligar:
+
+1. Crie um projeto gratuito em supabase.com (região São Paulo).
+2. No **SQL Editor**, cole e rode [`supabase/schema.sql`](supabase/schema.sql).
+3. Em **Authentication → URL Configuration**, coloque o endereço do site em *Site URL* (ex.: `https://seu-site.vercel.app`) e acrescente `https://seu-site.vercel.app/conta/` e `http://localhost:3000/conta/` em *Redirect URLs*.
+4. Defina no Vercel (e num arquivo `.env.local` para rodar localmente):
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...   (ou a "anon public key")
+   ```
+   Essas duas são públicas por natureza. **Nunca** use a *service_role* / *secret key* no site.
+5. Opcional — entrar por código além do link: em **Authentication → Emails → Magic Link**, inclua `{{ .Token }}` no texto do e-mail.
+6. Opcional — Google: crie um cliente OAuth no Google Cloud (tipo "Aplicativo da Web", com a URL de callback que o Supabase mostra em **Authentication → Providers → Google**), cole o Client ID e o Secret lá e defina `NEXT_PUBLIC_SUPABASE_GOOGLE=1`.
+
+## Aplicativo (PWA) e uso offline
+
+O site é instalável no celular e no computador ("Adicionar à tela inicial" / "Instalar app"). O service worker guarda o app (cerca de 2 MB) na primeira visita; cada lei aberta fica guardada para leitura offline, e em **Conta e backup → Leis para ler offline** dá para baixar leis inteiras — texto, remissões, busca, flashcards e questões funcionam sem internet. Os textos são renovados em segundo plano quando há conexão.
 
 ## Leitor
 
@@ -195,7 +220,7 @@ Regras de resolução:
 - integração com as leis reais coletadas (CDC arts. 1–119, CF arts. 1–250 + ADCT, CPC arts. 1–1.072 sem buracos; ids únicos nas 41 leis)
 - etapa 2: dispositivos, metadados, histórico e diff, remissões pré-calculadas, jurisprudência (importação, ligação automática, lista do STF), busca e montagem do banco
 
-São 336 testes unitários e 27 testes no navegador (Playwright: remissões na margem e no pop-up, remissão para outra lei, link pontilhado, marcar como lido, ir para o artigo em código grande, sumário, busca na lei, anotação/favorito/mais cobrado, grifo, ajustes, jurisprudência, busca global, teclado, celular; meta diária, sequência, marcação em lote e painel semanal; sessão de flashcards, edição e cartão próprio, prática, simulado, questões próprias, caderno de erros e discursiva com a API simulada). O workflow [`ci.yml`](.github/workflows/ci.yml) roda tudo a cada push.
+São 341 testes unitários e 31 testes no navegador (migração para o IndexedDB, backup, manifesto do PWA, leitura e flashcards offline; Playwright: remissões na margem e no pop-up, remissão para outra lei, link pontilhado, marcar como lido, ir para o artigo em código grande, sumário, busca na lei, anotação/favorito/mais cobrado, grifo, ajustes, jurisprudência, busca global, teclado, celular; meta diária, sequência, marcação em lote e painel semanal; sessão de flashcards, edição e cartão próprio, prática, simulado, questões próprias, caderno de erros e discursiva com a API simulada). O workflow [`ci.yml`](.github/workflows/ci.yml) roda tudo a cada push.
 
 Para medir a qualidade em todas as leis coletadas:
 
@@ -212,7 +237,7 @@ Resultado atual nas 41 leis: **98,2%** das 9.150 remissões para leis do acervo 
 3. ✅ **Leitor:** Next.js + Tailwind, páginas estáticas, remissões na margem e em pop-up, sumário, busca, grifos, anotações, histórico
 4. ✅ **Checklist:** progresso por lei, seção e geral; meta diária; sequência de dias; painel semanal
 5. ✅ **Flashcards e questões:** FSRS, lacuna/frente-verso/súmula, cartões próprios; certo/errado, lacuna, dispositivo, súmula, ligação; simulados, estatísticas, caderno de erros, banco próprio, discursiva com o Claude
-6. Contas e sincronização (Supabase), PWA offline
+6. ✅ **Contas, sincronização e PWA:** IndexedDB, backup (juntar ou substituir), PWA instalável com leis offline, sincronização por registros no Supabase (falta configurar as chaves e testar com o projeto real)
 
 ## Fonte e licença do conteúdo
 

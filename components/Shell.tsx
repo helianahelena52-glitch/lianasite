@@ -12,7 +12,16 @@ const NAV = [
   { href: '/questoes/', label: 'Questões' },
   { href: '/juris/', label: 'Jurisprudência' },
   { href: '/busca/', label: 'Busca' },
+  { href: '/conta/', label: 'Conta e backup' },
 ];
+
+/** Service worker (offline/PWA) no build de produção e sincronização, se configurada. */
+function useBackground() {
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) import('@/lib/sync').then((m) => m.startSync());
+  }, []);
+}
 
 /** Cartões já estudados que vencem hoje (os novos não entram na conta). */
 function useDueCount(): number {
@@ -42,6 +51,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   useApplySettings();
   const due = useDueCount();
+  useBackground();
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href) || (href === '/leis/' && path.startsWith('/lei/')));
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)]">

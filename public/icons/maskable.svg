@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f3b33"/>
+  <rect x="340" y="136" width="34" height="240" rx="8" fill="#c2325a"/>
+  <text x="232" y="350" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="250" font-weight="700" fill="#e8f2ee">§</text>
+</svg>
