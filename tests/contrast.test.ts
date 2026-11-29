@@ -28,7 +28,7 @@ const PAIRS: [string, string][] = [
   ['ink', 'bg'], ['ink', 'paper'], ['mut', 'bg'], ['mut', 'paper'], ['mut', 'refs'],
   ['ref', 'paper'], ['ref', 'refs'], ['ref', 'bg'], ['acc', 'paper'], ['acc', 'bg'], ['acc', 'accs'],
   ['ok', 'oks'], ['warn', 'warns'], ['onb', 'bind'], ['onb', 'bind2'], ['ink', 'warns'], ['ink', 'accs'],
-  ['ink', 'hl-yellow'], ['ink', 'hl-green'], ['ink', 'hl-blue'], ['ink', 'hl-pink'],
+  ['on-acc', 'acc'], ['ink', 'hl-yellow'], ['ink', 'hl-green'], ['ink', 'hl-blue'], ['ink', 'hl-pink'],
 ];
 
 describe.each([['claro', light], ['escuro', dark]] as const)('contraste AA — tema %s', (_, t) => {
@@ -36,6 +36,10 @@ describe.each([['claro', light], ['escuro', dark]] as const)('contraste AA — t
     expect(t[fg], fg).toBeDefined();
     expect(t[bg], bg).toBeDefined();
     expect(ratio(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+  it('cor dos gráficos ≥ 3:1 contra o fundo (elementos gráficos)', () => {
+    expect(ratio(t.chart, t.paper)).toBeGreaterThanOrEqual(3);
+    expect(ratio(t.chart, t.bg)).toBeGreaterThanOrEqual(3);
   });
   it('texto branco dos botões sobre bind2', () => expect(ratio('#ffffff', t.bind2)).toBeGreaterThanOrEqual(4.5));
 });

@@ -264,7 +264,7 @@ export default function Reader({ index, first }: { index: SiteLawIndex; first: S
               <button className="btn btn-sm" type="submit">Ir</button>
             </form>
             {lastLabel && <button className="btn-alt btn-sm" onClick={() => goTo(lastLabel.art)}>Continuar: {lastLabel.label.replace('Art.', 'art.')}</button>}
-            <button className="btn-alt btn-sm" onClick={() => actions.setRead(live.map(([k]) => artId(law, k)), !allRead)}>
+            <button className="btn-alt btn-sm" onClick={() => actions.setRead(live.map(([k]) => artId(law, k)), !allRead, true)}>
               {allRead ? 'Desmarcar a lei' : 'Marcar lei inteira como lida'}
             </button>
           </div>

@@ -6,6 +6,7 @@ import { useUser } from '@/lib/store';
 
 const NAV = [
   { href: '/', label: 'Início' },
+  { href: '/estudo/', label: 'Meu estudo' },
   { href: '/leis/', label: 'Leis' },
   { href: '/juris/', label: 'Jurisprudência' },
   { href: '/busca/', label: 'Busca' },

@@ -2,7 +2,7 @@
 
 Legislação brasileira com **as remissões abertas ao lado**. Quando o texto diz "conforme o inciso I do § 1º deste artigo" ou "nos termos do art. 373, § 1º, do CPC", o dispositivo citado aparece na margem (ou logo abaixo, no celular), sem você precisar voltar páginas ou trocar de lei. Além disso: checklist de leitura, flashcards com repetição espaçada e questões geradas da letra da lei.
 
-> **Status:** etapas 1 a 3 de 6 concluídas: parser e motor de remissões; coleta, banco, histórico e jurisprudência; leitor (Next.js, páginas estáticas). Veja [o plano](#plano-de-etapas).
+> **Status:** etapas 1 a 4 de 6 concluídas: parser e motor de remissões; coleta, banco, histórico e jurisprudência; leitor (Next.js, páginas estáticas); checklist de leitura. Veja [o plano](#plano-de-etapas).
 
 ## Como rodar
 
@@ -36,6 +36,7 @@ A cada coleta semanal que altera `data/`, o Vercel publica de novo automaticamen
 - **Carregamento progressivo:** a página traz o sumário e o primeiro bloco; o resto vem em blocos de ~140 dispositivos conforme a leitura avança (ou ao pular para um artigo), nos dois sentidos.
 - **Leitura confortável:** fonte serifada, tamanho ajustável, tema claro/escuro (ou do sistema), modo foco.
 - **Estudo:** marcar como lido (com progresso na lei e nas seções, "marcar lei inteira", "continuar de onde parou"), grifos em 4 cores (selecione o texto), anotações por dispositivo, favoritos e "mais cobrado". Por enquanto fica no navegador (localStorage); a etapa 6 traz IndexedDB, backup e sincronização.
+- **Checklist** (`/estudo`, "Meu estudo"): artigos lidos hoje × meta diária (ajustável), sequência de dias batendo a meta e o recorde, total lido no acervo, progresso por lei (por seção, no sumário de cada lei), "continuar de onde parou", lidos recentemente e o painel do que foi lido por semana (esta semana por dia, com a linha da meta, e as últimas 12 semanas; cada coluna com dica no mouse e no teclado, e a versão em tabela). Artigos marcados com "marcar lei inteira" contam no progresso, mas não na meta do dia nem na sequência — são leituras feitas antes.
 - **Histórico:** artigos alterados desde que entraram no acervo ganham o botão "Histórico", com o diff por palavras.
 - **Busca global** (`/busca`): leis, súmulas e anotações, com filtros por lei e por tipo.
 - **Acessibilidade:** navegação por teclado ("pular para o conteúdo", Esc fecha o pop-up), contraste AA testado nos dois temas, alvos de toque de 44 px em telas de toque, sem rolagem horizontal no celular.
@@ -191,7 +192,7 @@ Regras de resolução:
 - integração com as leis reais coletadas (CDC arts. 1–119, CF arts. 1–250 + ADCT, CPC arts. 1–1.072 sem buracos; ids únicos nas 41 leis)
 - etapa 2: dispositivos, metadados, histórico e diff, remissões pré-calculadas, jurisprudência (importação, ligação automática, lista do STF), busca e montagem do banco
 
-São 302 testes unitários e 14 testes no navegador (Playwright: remissões na margem e no pop-up, remissão para outra lei, link pontilhado, checklist, ir para o artigo em código grande, sumário, busca na lei, anotação/favorito/mais cobrado, grifo, ajustes, jurisprudência, busca global, teclado e celular). O workflow [`ci.yml`](.github/workflows/ci.yml) roda tudo a cada push.
+São 316 testes unitários e 19 testes no navegador (Playwright: remissões na margem e no pop-up, remissão para outra lei, link pontilhado, marcar como lido, ir para o artigo em código grande, sumário, busca na lei, anotação/favorito/mais cobrado, grifo, ajustes, jurisprudência, busca global, teclado, celular; meta diária, sequência, marcação em lote e painel semanal). O workflow [`ci.yml`](.github/workflows/ci.yml) roda tudo a cada push.
 
 Para medir a qualidade em todas as leis coletadas:
 
@@ -206,7 +207,7 @@ Resultado atual nas 41 leis: **98,2%** das 9.150 remissões para leis do acervo 
 1. ✅ **Parser e motor de remissões com testes**
 2. ✅ **Coleta e banco:** 41 leis, metadados, remissões pré-calculadas, histórico de alterações, coleta semanal, jurisprudência (importação + STF; STJ/TST bloqueiam acesso automatizado)
 3. ✅ **Leitor:** Next.js + Tailwind, páginas estáticas, remissões na margem e em pop-up, sumário, busca, grifos, anotações, histórico
-4. Checklist de leitura (progresso, meta diária, sequência de dias)
+4. ✅ **Checklist:** progresso por lei, seção e geral; meta diária; sequência de dias; painel semanal
 5. Flashcards (FSRS/SM-2) e questões (Cebraspe, múltipla escolha, simulados)
 6. Contas e sincronização (Supabase), PWA offline
 

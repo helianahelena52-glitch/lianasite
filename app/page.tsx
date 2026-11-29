@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Continue from '@/components/Continue';
 import LawList from '@/components/LawList';
+import StudyStats from '@/components/StudyStats';
 import { getCatalog } from '@/lib/data';
 
 export default function Home() {
@@ -23,6 +24,13 @@ export default function Home() {
         </div>
       </section>
       <div className="px-[max(4vw,16px)] py-8">
+        <section aria-labelledby="hoje" className="mb-10">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="hoje" className="m-0 font-serif text-2xl font-bold">Seu checklist</h2>
+            <Link href="/estudo/" className="text-sm font-semibold">Ver o painel completo</Link>
+          </div>
+          <StudyStats totalArts={arts} />
+        </section>
         <LawList catalog={catalog} compact />
       </div>
     </>

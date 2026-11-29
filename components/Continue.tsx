@@ -4,9 +4,9 @@ import { useUser } from '@/lib/store';
 
 export default function Continue() {
   const last = useUser((s) => s.last);
-  if (!last) return <Link href="/leis/" className="btn !border-acc !bg-acc">Escolher uma lei</Link>;
+  if (!last) return <Link href="/leis/" className="btn-acc">Escolher uma lei</Link>;
   return (
-    <Link href={`/lei/${last.law}/#art-${last.art}`} className="btn !border-acc !bg-acc">
+    <Link href={`/lei/${last.law}/#art-${last.art}`} className="btn-acc">
       Continuar: {last.law.toUpperCase()}, {last.label.replace('Art.', 'art.')}
     </Link>
   );

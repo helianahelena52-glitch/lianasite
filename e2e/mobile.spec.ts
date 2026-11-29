@@ -21,3 +21,11 @@ test('celular: sem rolagem horizontal, margem logo abaixo do artigo, alvos de to
   await page.getByRole('button', { name: 'Sumário' }).last().tap();
   await expect(page.getByRole('navigation', { name: 'Sumário' })).toBeVisible();
 });
+
+test('celular: painel "Meu estudo" sem rolagem horizontal', async ({ page }) => {
+  await page.goto('/estudo/');
+  await expect(page.getByRole('heading', { name: 'Meu estudo' })).toBeVisible();
+  await expect(page.getByRole('figure').first()).toBeVisible();
+  const [sw, w] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  expect(sw).toBeLessThanOrEqual(w);
+});

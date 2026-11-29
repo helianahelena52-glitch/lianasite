@@ -7,12 +7,14 @@ import { useSyncExternalStore } from 'react';
 
 export type HlColor = 'yellow' | 'green' | 'blue' | 'pink';
 export interface Highlight { s: number; e: number; c: HlColor }
-export interface Settings { size: number; theme: 'auto' | 'light' | 'dark'; focus: boolean }
+export interface Settings { size: number; theme: 'auto' | 'light' | 'dark'; focus: boolean; /** Meta diária de artigos. */ goal: number }
 
 export interface UserState {
   v: 1;
   /** id do artigo → data em que foi marcado como lido (AAAA-MM-DD). */
   read: Record<string, string>;
+  /** Artigos marcados em lote ("marcar lei inteira"): contam no progresso, não na meta do dia. */
+  bulk: Record<string, 1>;
   /** id do dispositivo → anotação. */
   notes: Record<string, string>;
   fav: Record<string, 1>;
@@ -23,7 +25,7 @@ export interface UserState {
 }
 
 const KEY = 'vmv:user';
-const EMPTY: UserState = { v: 1, read: {}, notes: {}, fav: {}, hot: {}, hl: {}, settings: { size: 17, theme: 'auto', focus: false } };
+const EMPTY: UserState = { v: 1, read: {}, bulk: {}, notes: {}, fav: {}, hot: {}, hl: {}, settings: { size: 17, theme: 'auto', focus: false, goal: 10 } };
 
 let state: UserState = EMPTY;
 let loaded = false;
@@ -91,14 +93,23 @@ const toggle = (m: Record<string, 1>, id: string) => {
 };
 
 export const actions = {
-  setRead(ids: string[], on: boolean) {
+  /** Marca/desmarca artigos. `bulk` = marcação em lote (não conta na meta do dia). */
+  setRead(ids: string[], on: boolean, bulk = false) {
     set((s) => {
       const read = { ...s.read };
+      const b = { ...s.bulk };
       for (const id of ids) {
-        if (on) read[id] ??= today();
-        else delete read[id];
+        if (on) {
+          if (read[id]) continue;
+          read[id] = today();
+          if (bulk) b[id] = 1;
+          else delete b[id];
+        } else {
+          delete read[id];
+          delete b[id];
+        }
       }
-      return { ...s, read };
+      return { ...s, read, bulk: b };
     });
   },
   setNote(id: string, text: string) {
