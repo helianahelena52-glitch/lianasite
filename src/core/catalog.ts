@@ -1,0 +1,102 @@
+/**
+ * Catálogo do acervo. Para acrescentar uma lei, basta incluir uma entrada aqui
+ * (id, número, URL do Planalto e os nomes pelos quais outras leis a citam) e rodar a coleta.
+ */
+import type { LawMeta } from './types';
+
+const P = 'https://www.planalto.gov.br/ccivil_03/';
+
+export const CATALOG: LawMeta[] = [
+  // Constituição
+  { id: 'cf88', short: 'CF/88', title: 'Constituição da República Federativa do Brasil de 1988', kind: 'cf', number: 'CF', year: 1988, group: 'constituicao',
+    url: P + 'constituicao/constituicao.htm', urn: 'urn:lex:br:federal:constituicao:1988-10-05;1988',
+    aliases: ['Constituição da República Federativa do Brasil', 'Constituição da República', 'Constituição Federal', 'Constituição', 'CRFB/88', 'CRFB', 'CF/88', 'CF'] },
+
+  // Códigos
+  { id: 'cc', short: 'CC', title: 'Código Civil (Lei nº 10.406/2002)', kind: 'lei', number: '10406', year: 2002, group: 'codigo',
+    url: P + 'leis/2002/l10406compilada.htm', aliases: ['Código Civil', 'CC/2002', 'CC'] },
+  { id: 'cpc', short: 'CPC', title: 'Código de Processo Civil (Lei nº 13.105/2015)', kind: 'lei', number: '13105', year: 2015, group: 'codigo',
+    url: P + '_ato2015-2018/2015/lei/l13105.htm', aliases: ['Código de Processo Civil', 'CPC/2015', 'CPC'] },
+  { id: 'cp', short: 'CP', title: 'Código Penal (Decreto-Lei nº 2.848/1940)', kind: 'dl', number: '2848', year: 1940, group: 'codigo',
+    url: P + 'decreto-lei/del2848compilado.htm', aliases: ['Código Penal', 'CP'] },
+  { id: 'cpp', short: 'CPP', title: 'Código de Processo Penal (Decreto-Lei nº 3.689/1941)', kind: 'dl', number: '3689', year: 1941, group: 'codigo',
+    url: P + 'decreto-lei/del3689compilado.htm', aliases: ['Código de Processo Penal', 'CPP'] },
+  { id: 'clt', short: 'CLT', title: 'Consolidação das Leis do Trabalho (Decreto-Lei nº 5.452/1943)', kind: 'dl', number: '5452', year: 1943, group: 'codigo',
+    url: P + 'decreto-lei/del5452.htm', aliases: ['Consolidação das Leis do Trabalho', 'CLT'] },
+  { id: 'cdc', short: 'CDC', title: 'Código de Defesa do Consumidor (Lei nº 8.078/1990)', kind: 'lei', number: '8078', year: 1990, group: 'codigo',
+    url: P + 'leis/l8078compilado.htm', aliases: ['Código de Defesa do Consumidor', 'Código de Proteção e Defesa do Consumidor', 'CDC'] },
+  { id: 'ctn', short: 'CTN', title: 'Código Tributário Nacional (Lei nº 5.172/1966)', kind: 'lei', number: '5172', year: 1966, group: 'codigo',
+    url: P + 'leis/l5172compilado.htm', aliases: ['Código Tributário Nacional', 'CTN'] },
+  { id: 'ce', short: 'CE', title: 'Código Eleitoral (Lei nº 4.737/1965)', kind: 'lei', number: '4737', year: 1965, group: 'codigo',
+    url: P + 'leis/l4737compilado.htm', aliases: ['Código Eleitoral'] },
+  { id: 'ctb', short: 'CTB', title: 'Código de Trânsito Brasileiro (Lei nº 9.503/1997)', kind: 'lei', number: '9503', year: 1997, group: 'codigo',
+    url: P + 'leis/l9503compilado.htm', aliases: ['Código de Trânsito Brasileiro', 'CTB'] },
+  { id: 'cpm', short: 'CPM', title: 'Código Penal Militar (Decreto-Lei nº 1.001/1969)', kind: 'dl', number: '1001', year: 1969, group: 'codigo',
+    url: P + 'decreto-lei/del1001compilado.htm', aliases: ['Código Penal Militar', 'CPM'] },
+  { id: 'cppm', short: 'CPPM', title: 'Código de Processo Penal Militar (Decreto-Lei nº 1.002/1969)', kind: 'dl', number: '1002', year: 1969, group: 'codigo',
+    url: P + 'decreto-lei/del1002compilado.htm', aliases: ['Código de Processo Penal Militar', 'CPPM'] },
+
+  // Estatutos
+  { id: 'eca', short: 'ECA', title: 'Estatuto da Criança e do Adolescente (Lei nº 8.069/1990)', kind: 'lei', number: '8069', year: 1990, group: 'estatuto',
+    url: P + 'leis/l8069.htm', aliases: ['Estatuto da Criança e do Adolescente', 'ECA'] },
+  { id: 'idoso', short: 'Est. Pessoa Idosa', title: 'Estatuto da Pessoa Idosa (Lei nº 10.741/2003)', kind: 'lei', number: '10741', year: 2003, group: 'estatuto',
+    url: P + 'leis/2003/l10.741compilado.htm', aliases: ['Estatuto da Pessoa Idosa', 'Estatuto do Idoso'] },
+  { id: 'lbi', short: 'EPD', title: 'Estatuto da Pessoa com Deficiência (Lei nº 13.146/2015)', kind: 'lei', number: '13146', year: 2015, group: 'estatuto',
+    url: P + '_ato2015-2018/2015/lei/l13146.htm', aliases: ['Estatuto da Pessoa com Deficiência', 'Lei Brasileira de Inclusão da Pessoa com Deficiência', 'Lei Brasileira de Inclusão'] },
+  { id: 'oab', short: 'Estatuto da OAB', title: 'Estatuto da Advocacia e da OAB (Lei nº 8.906/1994)', kind: 'lei', number: '8906', year: 1994, group: 'estatuto',
+    url: P + 'leis/l8906.htm', aliases: ['Estatuto da Advocacia e a Ordem dos Advogados do Brasil', 'Estatuto da Advocacia e da OAB', 'Estatuto da Advocacia', 'Estatuto da OAB'] },
+
+  // Leis
+  { id: 'lindb', short: 'LINDB', title: 'Lei de Introdução às Normas do Direito Brasileiro (Decreto-Lei nº 4.657/1942)', kind: 'dl', number: '4657', year: 1942, group: 'lei',
+    url: P + 'decreto-lei/del4657compilado.htm', aliases: ['Lei de Introdução às Normas do Direito Brasileiro', 'Lei de Introdução ao Código Civil', 'LINDB', 'LICC'] },
+  { id: 'l8112', short: 'Lei 8.112/90', title: 'Regime Jurídico dos Servidores Públicos Civis da União (Lei nº 8.112/1990)', kind: 'lei', number: '8112', year: 1990, group: 'lei',
+    url: P + 'leis/l8112cons.htm' },
+  { id: 'lia', short: 'LIA', title: 'Lei de Improbidade Administrativa (Lei nº 8.429/1992)', kind: 'lei', number: '8429', year: 1992, group: 'lei',
+    url: P + 'leis/l8429.htm', aliases: ['Lei de Improbidade Administrativa', 'LIA'] },
+  { id: 'l9099', short: 'Lei 9.099/95', title: 'Juizados Especiais Cíveis e Criminais (Lei nº 9.099/1995)', kind: 'lei', number: '9099', year: 1995, group: 'lei',
+    url: P + 'leis/l9099.htm' },
+  { id: 'l9784', short: 'Lei 9.784/99', title: 'Processo Administrativo Federal (Lei nº 9.784/1999)', kind: 'lei', number: '9784', year: 1999, group: 'lei',
+    url: P + 'leis/l9784.htm' },
+  { id: 'l14133', short: 'Lei 14.133/21', title: 'Licitações e Contratos Administrativos (Lei nº 14.133/2021)', kind: 'lei', number: '14133', year: 2021, group: 'lei',
+    url: P + '_ato2019-2022/2021/lei/l14133.htm', aliases: ['Lei de Licitações e Contratos Administrativos'] },
+  { id: 'lgpd', short: 'LGPD', title: 'Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018)', kind: 'lei', number: '13709', year: 2018, group: 'lei',
+    url: P + '_ato2015-2018/2018/lei/l13709compilado.htm', aliases: ['Lei Geral de Proteção de Dados Pessoais', 'Lei Geral de Proteção de Dados', 'LGPD'] },
+  { id: 'lmp', short: 'Lei Maria da Penha', title: 'Lei Maria da Penha (Lei nº 11.340/2006)', kind: 'lei', number: '11340', year: 2006, group: 'lei',
+    url: P + '_ato2004-2006/2006/lei/l11340.htm', aliases: ['Lei Maria da Penha'] },
+  { id: 'lms', short: 'Lei 12.016/09', title: 'Mandado de Segurança (Lei nº 12.016/2009)', kind: 'lei', number: '12016', year: 2009, group: 'lei',
+    url: P + '_ato2007-2010/2009/lei/l12016.htm' },
+  { id: 'lacp', short: 'LACP', title: 'Lei da Ação Civil Pública (Lei nº 7.347/1985)', kind: 'lei', number: '7347', year: 1985, group: 'lei',
+    url: P + 'leis/l7347compilada.htm', aliases: ['Lei da Ação Civil Pública'] },
+  { id: 'lap', short: 'Lei 4.717/65', title: 'Lei da Ação Popular (Lei nº 4.717/1965)', kind: 'lei', number: '4717', year: 1965, group: 'lei',
+    url: P + 'leis/l4717.htm', aliases: ['Lei da Ação Popular'] },
+  { id: 'lrp', short: 'LRP', title: 'Lei de Registros Públicos (Lei nº 6.015/1973)', kind: 'lei', number: '6015', year: 1973, group: 'lei',
+    url: P + 'leis/l6015compilada.htm', aliases: ['Lei de Registros Públicos'] },
+  { id: 'l8213', short: 'Lei 8.213/91', title: 'Planos de Benefícios da Previdência Social (Lei nº 8.213/1991)', kind: 'lei', number: '8213', year: 1991, group: 'lei',
+    url: P + 'leis/l8213compilado.htm' },
+  { id: 'l8245', short: 'Lei do Inquilinato', title: 'Locações de Imóveis Urbanos (Lei nº 8.245/1991)', kind: 'lei', number: '8245', year: 1991, group: 'lei',
+    url: P + 'leis/l8245.htm', aliases: ['Lei do Inquilinato'] },
+  { id: 'larb', short: 'Lei de Arbitragem', title: 'Lei de Arbitragem (Lei nº 9.307/1996)', kind: 'lei', number: '9307', year: 1996, group: 'lei',
+    url: P + 'leis/l9307.htm', aliases: ['Lei de Arbitragem'] },
+  { id: 'l10259', short: 'Lei 10.259/01', title: 'Juizados Especiais Federais (Lei nº 10.259/2001)', kind: 'lei', number: '10259', year: 2001, group: 'lei',
+    url: P + 'leis/leis_2001/l10259.htm' },
+  { id: 'lrf', short: 'Lei 11.101/05', title: 'Recuperação Judicial, Extrajudicial e Falência (Lei nº 11.101/2005)', kind: 'lei', number: '11101', year: 2005, group: 'lei',
+    url: P + '_ato2004-2006/2005/lei/l11101.htm' },
+  { id: 'lac', short: 'Lei Anticorrupção', title: 'Lei Anticorrupção (Lei nº 12.846/2013)', kind: 'lei', number: '12846', year: 2013, group: 'lei',
+    url: P + '_ato2011-2014/2013/lei/l12846.htm', aliases: ['Lei Anticorrupção'] },
+  { id: 'lmed', short: 'Lei de Mediação', title: 'Lei de Mediação (Lei nº 13.140/2015)', kind: 'lei', number: '13140', year: 2015, group: 'lei',
+    url: P + '_ato2015-2018/2015/lei/l13140.htm', aliases: ['Lei de Mediação'] },
+  { id: 'labuso', short: 'Lei de Abuso de Autoridade', title: 'Lei de Abuso de Autoridade (Lei nº 13.869/2019)', kind: 'lei', number: '13869', year: 2019, group: 'lei',
+    url: P + '_ato2019-2022/2019/lei/l13869.htm', aliases: ['Lei de Abuso de Autoridade'] },
+  { id: 'lep', short: 'LEP', title: 'Lei de Execução Penal (Lei nº 7.210/1984)', kind: 'lei', number: '7210', year: 1984, group: 'lei',
+    url: P + 'leis/l7210.htm', aliases: ['Lei de Execução Penal', 'LEP'] },
+  { id: 'ldrogas', short: 'Lei de Drogas', title: 'Lei de Drogas (Lei nº 11.343/2006)', kind: 'lei', number: '11343', year: 2006, group: 'lei',
+    url: P + '_ato2004-2006/2006/lei/l11343.htm', aliases: ['Lei de Drogas'] },
+  { id: 'lhed', short: 'Lei 8.072/90', title: 'Crimes Hediondos (Lei nº 8.072/1990)', kind: 'lei', number: '8072', year: 1990, group: 'lei',
+    url: P + 'leis/l8072.htm', aliases: ['Lei dos Crimes Hediondos'] },
+  { id: 'lresp', short: 'LRF', title: 'Lei de Responsabilidade Fiscal (Lei Complementar nº 101/2000)', kind: 'lc', number: '101', year: 2000, group: 'lei',
+    url: P + 'leis/lcp/lcp101.htm', aliases: ['Lei de Responsabilidade Fiscal', 'LRF'] },
+  { id: 'lorcrim', short: 'Lei 12.850/13', title: 'Organizações Criminosas (Lei nº 12.850/2013)', kind: 'lei', number: '12850', year: 2013, group: 'lei',
+    url: P + '_ato2011-2014/2013/lei/l12850.htm' },
+];
+
+export const catalogById = (id: string): LawMeta | undefined => CATALOG.find((c) => c.id === id);

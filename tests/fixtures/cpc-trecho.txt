@@ -1,0 +1,45 @@
+PARTE GERAL
+LIVRO I
+DAS NORMAS PROCESSUAIS CIVIS
+TÍTULO ÚNICO
+DAS NORMAS FUNDAMENTAIS E DA APLICAÇÃO DAS NORMAS PROCESSUAIS
+CAPÍTULO I
+DAS NORMAS FUNDAMENTAIS DO PROCESSO CIVIL
+Art. 1º O processo civil será ordenado, disciplinado e interpretado conforme os valores e as normas fundamentais estabelecidos na Constituição da República Federativa do Brasil, observando-se as disposições deste Código.
+Art. 4º As partes têm o direito de obter em prazo razoável a solução integral do mérito, incluída a atividade satisfativa.
+LIVRO III
+DOS SUJEITOS DO PROCESSO
+SEÇÃO IV
+DA GRATUIDADE DA JUSTIÇA
+Art. 98. A pessoa natural ou jurídica, brasileira ou estrangeira, com insuficiência de recursos para pagar as custas, as despesas processuais e os honorários advocatícios tem direito à gratuidade da justiça, na forma da lei.
+PARTE ESPECIAL
+CAPÍTULO XII
+DAS PROVAS
+Art. 373. O ônus da prova incumbe:
+I - ao autor, quanto ao fato constitutivo de seu direito;
+II - ao réu, quanto à existência de fato impeditivo, modificativo ou extintivo do direito do autor.
+§ 1º Nos casos previstos em lei ou diante de peculiaridades da causa relacionadas à impossibilidade ou à excessiva dificuldade de cumprir o encargo nos termos do caput ou à maior facilidade de obtenção da prova do fato contrário, poderá o juiz atribuir o ônus da prova de modo diverso, desde que o faça por decisão fundamentada, caso em que deverá dar à parte a oportunidade de se desincumbir do ônus que lhe foi atribuído.
+§ 2º A decisão prevista no § 1º deste artigo não pode gerar situação em que a desincumbência do encargo pela parte seja impossível ou excessivamente difícil.
+§ 3º A distribuição diversa do ônus da prova também pode ocorrer por convenção das partes, salvo quando:
+I - recair sobre direito indisponível da parte;
+II - tornar excessivamente difícil a uma parte o exercício do direito.
+§ 4º A convenção de que trata o § 3º pode ser celebrada antes ou durante o processo.
+LIVRO III
+DOS PROCESSOS NOS TRIBUNAIS E DOS MEIOS DE IMPUGNAÇÃO DAS DECISÕES JUDICIAIS
+CAPÍTULO III
+DO AGRAVO DE INSTRUMENTO
+Art. 1.015. Cabe agravo de instrumento contra as decisões interlocutórias que versarem sobre:
+I - tutelas provisórias;
+II - mérito do processo;
+III - rejeição da alegação de convenção de arbitragem;
+IV - incidente de desconsideração da personalidade jurídica;
+V - rejeição do pedido de gratuidade da justiça ou acolhimento do pedido de sua revogação;
+VI - exibição ou posse de documento ou coisa;
+VII - exclusão de litisconsorte;
+VIII - rejeição do pedido de limitação do litisconsórcio;
+IX - admissão ou inadmissão de intervenção de terceiros;
+X - concessão, modificação ou revogação do efeito suspensivo aos embargos à execução;
+XI - redistribuição do ônus da prova nos termos do art. 373, § 1º;
+XII - (VETADO);
+XIII - outros casos expressamente referidos em lei.
+Parágrafo único. Também caberá agravo de instrumento contra decisões interlocutórias proferidas na fase de liquidação de sentença ou de cumprimento de sentença, no processo de execução e no processo de inventário.

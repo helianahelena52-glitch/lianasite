@@ -1,0 +1,23 @@
+{
+  "name": "vade-mecum-vivo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Legislação brasileira com as remissões abertas ao lado, checklist, flashcards e questões.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "collect": "tsx scripts/collect.ts",
+    "refs:report": "tsx scripts/dev/ref-report.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "linkedom": "^0.18.15"
+  }
+}
