@@ -2,7 +2,7 @@
 
 Legislação brasileira com **as remissões abertas ao lado**. Quando o texto diz "conforme o inciso I do § 1º deste artigo" ou "nos termos do art. 373, § 1º, do CPC", o dispositivo citado aparece na margem (ou logo abaixo, no celular), sem você precisar voltar páginas ou trocar de lei. Além disso: checklist de leitura, flashcards com repetição espaçada e questões geradas da letra da lei.
 
-> **Status:** etapa 1 de 6 concluída (parser e motor de remissões com testes). Veja [o plano](#plano-de-etapas).
+> **Status:** etapa 1 de 6 concluída (parser e motor de remissões com testes), com as 41 leis do catálogo já coletadas em `data/laws/`. Veja [o plano](#plano-de-etapas).
 
 ## Como rodar
 
@@ -23,6 +23,10 @@ npm run collect                     # todas as leis do catálogo
 npm run collect -- cdc cf88         # só algumas
 npm run collect -- --offline cdc    # reprocessa o HTML já baixado (data/raw/)
 ```
+
+> Atrás de um proxy HTTP (ambientes corporativos, sandboxes), o `fetch` do Node só usa o proxy com `NODE_USE_ENV_PROXY=1 npm run collect` (Node ≥ 22.21).
+
+Defeitos do HTML oficial que o coletor já trata: `</body></html>` no meio da página (CF), `<body>` depois do conteúdo e codificação UTF-16 (Lei Maria da Penha), lei que é anexo do decreto que a aprova (CLT — `annexBody: true` no catálogo), rótulos que sobram de texto tachado, artigos inteiramente tachados (viram marcador "Revogado"), inciso sem travessão e "§ 1º - O…" confundido com "§ 1º-O".
 
 ### Acrescentar uma lei
 
@@ -75,6 +79,7 @@ Cada dispositivo tem um id que só depende da sua numeração, então o progress
 - listas e intervalos: `incisos II e III`, `§§ 1º e 2º`, `arts. 1º a 5º`, `incisos I a IV`, `arts. 39, § 4º, 57, § 7º, 150, II, 153, III, e 153, § 2º, I`
 - números com ponto (`art. 1.015`), com letra (`art. 54-A`, `§ 2º-B`) e ordinais `º`, `°` e `o`
 - a lei citada: `desta Lei`, `deste Código`, `da Constituição Federal`, `do ADCT`, `de suas Disposições Transitórias`, siglas (CDC, CPC, CC, CP, CPP, CLT, CTN, ECA, LINDB…), nomes (`Código de Defesa do Consumidor`, `Lei Maria da Penha`…) e `Lei nº 8.078, de 11 de setembro de 1990` (liga pelo número e espécie: Lei, Lei Complementar, Decreto-Lei…)
+- alíneas direto no caput ou no parágrafo, sem inciso (CLT, art. 482)
 - não confunde prazos com artigos (`art. 10, 15 dias`) nem a "Constituição de 1967" com a de 1988
 
 Regras de resolução:
@@ -95,11 +100,18 @@ Regras de resolução:
 - parser: estrutura, notas, versões antigas repetidas, texto citado entre aspas, tachado, HTML malformado do Planalto, ADCT, decodificação
 - integração com as leis reais coletadas (CDC arts. 1–119, CF arts. 1–250 + ADCT, CPC arts. 1–1.072 sem buracos)
 
+São 226 testes no total.
+
 Para medir a qualidade em todas as leis coletadas:
 
 ```bash
-npx tsx scripts/dev/ref-report.ts
+npm run refs:report
 ```
+
+Resultado atual nas 41 leis: **97,5%** das 9.144 remissões para leis do acervo resolvem (outras 328 apontam para leis ainda fora do catálogo e viram link pontilhado). O que sobra é, em boa parte, texto que cita redação antiga (ex.: "art. 155, I, "a"" da versão anterior da CF) e dois padrões a tratar na etapa 2:
+
+- lei declarada no caput valendo para os incisos (Lei 8.072, art. 1º: "todos tipificados no … Código Penal: I - homicídio (art. 121)")
+- "o disposto no art. 16 e as regras do art. 77 da Constituição" (o primeiro artigo fica sem lei; registrado como limitação conhecida no teste)
 
 ## Plano de etapas
 

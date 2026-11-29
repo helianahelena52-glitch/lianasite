@@ -22,6 +22,8 @@ const out: string[] = [];
 
 function* unitsOf(a: Artigo) {
   yield { par: null as string | null, inc: null as string | null, text: a.text };
+  for (const x of a.al ?? []) yield { par: null, inc: null, text: x.text };
+  for (const p of a.par) for (const x of p.al ?? []) yield { par: p.n, inc: null, text: x.text };
   for (const i of a.inc) { yield { par: null, inc: i.n, text: i.text }; for (const x of i.al) yield { par: null, inc: i.n, text: x.text }; }
   for (const p of a.par) { yield { par: p.n, inc: null, text: p.text }; for (const i of p.inc) { yield { par: p.n, inc: i.n, text: i.text }; for (const x of i.al) yield { par: p.n, inc: i.n, text: x.text }; } }
 }

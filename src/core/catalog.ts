@@ -22,7 +22,7 @@ export const CATALOG: LawMeta[] = [
   { id: 'cpp', short: 'CPP', title: 'Código de Processo Penal (Decreto-Lei nº 3.689/1941)', kind: 'dl', number: '3689', year: 1941, group: 'codigo',
     url: P + 'decreto-lei/del3689compilado.htm', aliases: ['Código de Processo Penal', 'CPP'] },
   { id: 'clt', short: 'CLT', title: 'Consolidação das Leis do Trabalho (Decreto-Lei nº 5.452/1943)', kind: 'dl', number: '5452', year: 1943, group: 'codigo',
-    url: P + 'decreto-lei/del5452.htm', aliases: ['Consolidação das Leis do Trabalho', 'CLT'] },
+    url: P + 'decreto-lei/del5452.htm', annexBody: true, aliases: ['Consolidação das Leis do Trabalho', 'CLT'] },
   { id: 'cdc', short: 'CDC', title: 'Código de Defesa do Consumidor (Lei nº 8.078/1990)', kind: 'lei', number: '8078', year: 1990, group: 'codigo',
     url: P + 'leis/l8078compilado.htm', aliases: ['Código de Defesa do Consumidor', 'Código de Proteção e Defesa do Consumidor', 'CDC'] },
   { id: 'ctn', short: 'CTN', title: 'Código Tributário Nacional (Lei nº 5.172/1966)', kind: 'lei', number: '5172', year: 1966, group: 'codigo',

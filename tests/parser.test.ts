@@ -66,6 +66,12 @@ describe('parser — estrutura', () => {
     expect(law.artMap['52'].inc.map((i) => i.n)).toEqual(['I', 'II', 'III']);
   });
 
+  it('alíneas direto no caput, sem inciso (CLT)', () => {
+    const law = parse('Art. 482. Constituem justa causa:\na) ato de improbidade;\nb) incontinência de conduta;\nParágrafo único. Constitui igualmente justa causa.');
+    expect(law.artMap['482'].al?.map((x) => x.n)).toEqual(['a', 'b']);
+    expect(law.artMap['482'].par[0].n).toBe('pu');
+  });
+
   it('artigo com letra e itens de alínea', () => {
     const law = parse('Art. 54-A. Este Capítulo:\nI - trata de:\na) crédito:\n1. consignado;\n2. pessoal;');
     const a = law.artMap['54-A'];
@@ -89,6 +95,15 @@ describe('parser — estrutura', () => {
     const law = parse('LEI Nº 1, DE 2020\nDispõe sobre testes.\nO PRESIDENTE DA REPÚBLICA faço saber:\nArt. 1º Teste.\nBrasília, 1º de janeiro de 2020.\nArt. 2º Isto é anexo.');
     expect(law.arts).toHaveLength(1);
     expect(law.ementa).toBe('Dispõe sobre testes.');
+  });
+
+  it('lei que é anexo do ato que a aprova (CLT)', () => {
+    const law = parse(
+      'DECRETO-LEI Nº 5.452\nArt. 1º Fica aprovada a Consolidação que a este decreto-lei acompanha.\nArt. 2º Vigência.\nRio de Janeiro, 1 de maio de 1943.\nCONSOLIDAÇÃO DAS LEIS DO TRABALHO\nArt. 1º - Esta Consolidação estatui as normas.\nArt. 2º - Considera-se empregador a empresa.\nRio de Janeiro, 1 de maio de 1943.',
+      { ...META, annexBody: true },
+    );
+    expect(law.arts.map((a) => a.text)).toEqual(['Esta Consolidação estatui as normas.', 'Considera-se empregador a empresa.']);
+    expect(law.preamble.some((l) => /Fica aprovada/.test(l))).toBe(true);
   });
 
   it('marca dispositivos revogados', () => {
@@ -144,6 +159,8 @@ describe('HTML do Planalto', () => {
     const w1252 = new Uint8Array([0x41, 0x72, 0x74, 0x2e, 0x20, 0x31, 0xba, 0x20, 0x43, 0xf3, 0x64, 0x69, 0x67, 0x6f]);
     expect(decodePage(w1252)).toBe('Art. 1º Código');
     expect(decodePage(new TextEncoder().encode('Art. 1º Código'))).toBe('Art. 1º Código');
+    const u16 = new Uint8Array([0xff, 0xfe, ...[...'Art. 1º'].flatMap((c) => [c.charCodeAt(0), 0])]);
+    expect(decodePage(u16)).toBe('Art. 1º');
   });
 });
 

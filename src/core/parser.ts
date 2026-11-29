@@ -69,6 +69,7 @@ export function parseLaw(raw: string, meta: LawMeta, opts: ParseOptions = {}): P
   let pend: Heading | null = null;
   let quoting = 0;
   let sawAdct = false;
+  let restarted = false;
 
   for (const line of lines) {
     if (RE.skip.test(line)) continue;
@@ -85,6 +86,16 @@ export function parseLaw(raw: string, meta: LawMeta, opts: ParseOptions = {}): P
       continue;
     }
 
+    if (RE.end.test(line) && art && meta.annexBody && !restarted) {
+      // Os artigos do ato que aprova o anexo vão para o preâmbulo; a lei de verdade começa agora.
+      for (const x of law.items) if (x.t === 'a') law.preamble.push(x.label + ' ' + x.text);
+      law.preamble.push(line);
+      law.items = [];
+      art = par = inc = al = null;
+      last = pend = null;
+      restarted = true;
+      continue;
+    }
     if (RE.end.test(line) && art) {
       // Na CF, o ADCT vem depois da assinatura do corpo permanente.
       if (stopAtSignature && (meta.id !== 'cf88' || sawAdct)) break;
@@ -185,6 +196,25 @@ export function parseLaw(raw: string, meta: LawMeta, opts: ParseOptions = {}): P
       continue;
     }
 
+    // Alínea direto no caput ou no parágrafo, sem inciso (CLT): só se for a próxima letra da sequência.
+    if (!inc && (m = RE.al.exec(line))) {
+      const c: { al?: Alinea[] } = par || art;
+      const list = (c.al ??= []);
+      const lastAl = list[list.length - 1];
+      const ok = lastAl ? m[1].charCodeAt(0) === lastAl.n.charCodeAt(0) + 1 || m[1] === lastAl.n : m[1] === 'a';
+      if (ok) {
+        const x: Alinea = { n: m[1], text: m[2] || '', notes: [] };
+        if (lastAl && lastAl.n === x.n) {
+          list[list.length - 1] = x;
+          law.dup++;
+        } else list.push(x);
+        al = x;
+        last = x;
+        continue;
+      }
+      if (!list.length) delete c.al;
+    }
+
     if (al && (m = RE.item.exec(line))) {
       const it = { n: m[1], text: m[2], notes: [] as string[] };
       (al.items ??= []).push(it);
@@ -246,6 +276,7 @@ function finalize(law: ParsedLaw, fillGaps: boolean) {
     };
     x.inc = pruneInc(x.inc);
     for (const p of x.par) p.inc = pruneInc(p.inc);
+    for (const c of [x, ...x.par]) if (c.al) c.al = c.al.filter((a) => !empty(a));
     x.par = x.par.filter((p) => !(empty(p) && !p.inc.length));
   }
   const stack: number[] = [];
@@ -264,6 +295,7 @@ function finalize(law: ParsedLaw, fillGaps: boolean) {
     if (x.stub) return;
     const dead = fix(x);
     let allDead = dead;
+    for (const c of [x, ...x.par]) for (const a of c.al ?? []) fix(a);
     for (const i of x.inc) {
       allDead = fix(i) && allDead;
       for (const a of i.al) {
@@ -309,10 +341,10 @@ export function countUnits(law: ParsedLaw): number {
   let n = 0;
   for (const x of law.items) {
     if (x.t !== 'a') continue;
-    n++;
+    n += 1 + (x.al?.length ?? 0);
     for (const i of x.inc) n += 1 + i.al.length;
     for (const p of x.par) {
-      n++;
+      n += 1 + (p.al?.length ?? 0);
       for (const i of p.inc) n += 1 + i.al.length;
     }
   }

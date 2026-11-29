@@ -19,6 +19,11 @@ export interface LawMeta {
   aliases?: string[];
   /** URN LexML, quando conhecida. */
   urn?: string;
+  /**
+   * O texto da lei é o anexo que vem depois da assinatura do ato que o aprova
+   * (ex.: CLT — o Decreto-Lei 5.452 tem 2 artigos e "aprova a Consolidação… que a este acompanha").
+   */
+  annexBody?: boolean;
   /** Grupo para organizar o acervo. */
   group?: 'constituicao' | 'codigo' | 'estatuto' | 'lei';
 }
@@ -48,6 +53,8 @@ export interface Paragrafo {
   text: string;
   notes: Notes;
   inc: Inciso[];
+  /** Alíneas direto no parágrafo, sem inciso (comum na CLT). */
+  al?: Alinea[];
 }
 
 export interface Heading {
@@ -69,6 +76,8 @@ export interface Artigo {
   text: string;
   notes: Notes;
   inc: Inciso[];
+  /** Alíneas direto no caput, sem inciso (ex.: CLT, art. 482). */
+  al?: Alinea[];
   par: Paragrafo[];
   /** Texto citado entre aspas (redação dada a outra lei). Não vira dispositivo desta lei. */
   quote?: string[];

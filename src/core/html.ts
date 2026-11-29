@@ -6,6 +6,10 @@
 /** Decodifica bytes de uma página do Planalto (quase sempre windows-1252; às vezes UTF-8). */
 export function decodePage(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  // BOM: algumas páginas do Planalto (ex.: Lei Maria da Penha) estão em UTF-16.
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes.slice(2));
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes.slice(2));
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder('utf-8').decode(bytes.slice(3));
   const head = new TextDecoder('latin1').decode(bytes.slice(0, 4096));
   const cs = /charset\s*=\s*["']?([\w-]+)/i.exec(head)?.[1]?.toLowerCase();
   if (cs === 'utf-8' || cs === 'utf8') {
@@ -48,7 +52,7 @@ export function htmlToText(doc: DocLike): string {
     const list = Array.from(doc.querySelectorAll(sel));
     for (const e of list) if (!test || test(e)) e.parentNode?.removeChild(e);
   };
-  kill('script,style,strike,s,del,head,title');
+  kill('script,style,strike,s,del,title,meta,link');
   kill('[style]', (e) => /line-through/i.test(e.getAttribute('style') || ''));
   const out: string[] = [];
   const walk = (n: Node) => {
@@ -67,7 +71,8 @@ export function htmlToText(doc: DocLike): string {
       }
     }
   };
-  walk((doc.body || doc.documentElement) as unknown as Node);
+  // O documento inteiro, não só o body: há páginas com o <body> no meio do conteúdo.
+  walk(doc.documentElement as unknown as Node);
   return out
     .join('')
     .replace(/[ \t ]+/g, ' ')

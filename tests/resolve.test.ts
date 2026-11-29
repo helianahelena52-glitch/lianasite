@@ -99,6 +99,12 @@ describe('resolução', () => {
     expect(ids('na alínea a', { law: 'cf88', art: '105', inc: 'II' }, real)).toEqual(['cf88:art105:iII:aa']);
   });
 
+  it('alínea direto no artigo, sem inciso (CLT)', () => {
+    expect(ids('alíneas "a", "b" e "c" do artigo 311', { law: 'clt', art: '313', par: '1' }, real)).toEqual(['clt:art311:aa', 'clt:art311:ab', 'clt:art311:ac']);
+    const [t] = res('art. 482, alínea "a"', { law: 'clt', art: '1' }, real);
+    expect(t.label).toBe('CLT, art. 482, a)');
+  });
+
   it('"do referido artigo" volta ao último artigo citado', () => {
     expect(ids('art. 213 da Constituição Federal, bem como as que preencham os requisitos dos incisos I e II do referido artigo', { law: 'cf88', art: 'ADCT-61', ns: 'ADCT' }, real))
       .toEqual(['cf88:art213', 'cf88:art213:iI', 'cf88:art213:iII']);

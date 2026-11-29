@@ -142,6 +142,21 @@ function resolveOnce(it: RefItem, ctx: RefContext, repo: LawRepo): Target {
   let alN: string | null = null;
   if (it.al) {
     if (!i) {
+      // Alínea direto no caput/parágrafo (sem inciso, como na CLT).
+      const direct: (Artigo | Paragrafo)[] = p ? [p] : [a, ...(a.key === ctx.art && ctx.par ? a.par.filter((x) => x.n === ctx.par) : []), ...a.par];
+      for (const c of direct) {
+        const x = c.al?.find((y) => y.n === it.al);
+        if (x) {
+          const pp = c === a ? undefined : (c as Paragrafo);
+          return {
+            ok: true, lawId, artKey: a.key, par: pp?.n, al: x.n,
+            unitId: unitId({ law: lawId, art: a.key, par: pp?.n, al: x.n }),
+            label: label(meta?.short ?? law.short, a.key, pp?.n, null, x.n),
+          };
+        }
+      }
+    }
+    if (!i) {
       // Alínea sem inciso indicado: o inciso onde o texto está, depois os demais.
       const own = (c: Artigo | Paragrafo) => c.inc.filter((x) => x.n === ctx.inc);
       const here = a.key === ctx.art ? [...(p ? own(p) : []), ...(ctx.par ? a.par.filter((x) => x.n === ctx.par).flatMap(own) : own(a))] : [];
