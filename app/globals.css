@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* VOZ: estudo sério e calmo, como um código de bolso bem diagramado.
+   IDEIA: um vade mecum impresso cuja margem já traz o dispositivo citado.
+   COR E TIPO: capa verde-escura, papel branco, azul para remissões, framboesa para destaque; Source Serif 4 + Inter. */
+:root {
+  --bg: #f6f7f5; --paper: #ffffff; --ink: #16201c; --mut: #56635e; --line: #dfe4e1;
+  --bind: #0f3b33; --bind2: #185445; --onb: #e8f2ee;
+  --acc: #b02a50; --accs: #fbe8ee; --ref: #1a5aa0; --refs: #eaf1fb;
+  --ok: #1d7047; --oks: #e2f2e8; --warn: #7d5200; --warns: #fff4dc;
+  --hl-yellow: #fff1a6; --hl-green: #cdeccf; --hl-blue: #cfe3fb; --hl-pink: #f9d3df;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --reader-size: 17px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1412; --paper: #141c19; --ink: #e3ebe7; --mut: #9aa9a3; --line: #27322e;
+    --bind: #0a2721; --bind2: #123d33; --onb: #dcebe5;
+    --acc: #f27fa2; --accs: #3a1a25; --ref: #8fbff3; --refs: #172738;
+    --ok: #74d3a0; --oks: #15301f; --warn: #f0c46a; --warns: #33280f;
+    --hl-yellow: #5a4d0f; --hl-green: #1e4426; --hl-blue: #1b3654; --hl-pink: #4f2131;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1412; --paper: #141c19; --ink: #e3ebe7; --mut: #9aa9a3; --line: #27322e;
+  --bind: #0a2721; --bind2: #123d33; --onb: #dcebe5;
+  --acc: #f27fa2; --accs: #3a1a25; --ref: #8fbff3; --refs: #172738;
+  --ok: #74d3a0; --oks: #15301f; --warn: #f0c46a; --warns: #33280f;
+  --hl-yellow: #5a4d0f; --hl-green: #1e4426; --hl-blue: #1b3654; --hl-pink: #4f2131;
+  color-scheme: dark;
+}
+
+html { scroll-padding-top: 90px; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+a { color: var(--ref); }
+:focus-visible { outline: 3px solid var(--ref); outline-offset: 2px; border-radius: 4px; }
+button { cursor: pointer; }
+
+/* ---------- componentes ---------- */
+@layer components {
+  .btn { @apply inline-flex items-center gap-2 rounded-[10px] border border-bind2 bg-bind2 px-4 font-semibold text-white no-underline min-h-tap; }
+  .btn-alt { @apply inline-flex items-center gap-2 rounded-[10px] border border-line bg-transparent px-4 font-semibold text-ink no-underline min-h-tap; }
+  .btn-sm { @apply min-h-[36px] px-3 text-sm; }
+  .card { @apply rounded-[14px] border border-line bg-paper p-[18px]; }
+  .tag { @apply inline-block rounded-full bg-line px-2.5 py-0.5 text-xs font-semibold text-mut; }
+  .field { @apply w-full rounded-[10px] border border-line bg-paper px-3 py-2 text-base min-h-tap; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 text-[13.5px] font-semibold min-h-[36px]; }
+  .chip[aria-pressed="true"] { @apply border-transparent bg-oks text-ok; }
+  .bar { @apply h-2 overflow-hidden rounded-full bg-line; }
+  .bar > i { @apply block h-full rounded-full bg-ok; }
+}
+
+/* ---------- leitor ---------- */
+.reader-head { background: var(--bg); }
+/* Margem acompanha a leitura em artigos longos (desktop). */
+@media (min-width: 820px) {
+  .margin-col { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; overscroll-behavior: contain; }
+}
+@media (min-width: 1024px) {
+  .margin-col { top: 196px; max-height: calc(100vh - 212px); }
+}
+.reader-text { font: var(--reader-size)/1.68 var(--serif); }
+.art { scroll-margin-top: 110px; }
+.art .u { margin: 0 0 .5em; }
+.art .d1 { padding-left: 1.6em; }
+.art .d2 { padding-left: 3.2em; }
+.art .d3 { padding-left: 4.4em; }
+.art .d4 { padding-left: 5.6em; }
+.art .lbl { font-family: var(--sans); font-weight: 700; font-size: .88em; }
+.art .alabel { color: var(--acc); font-family: var(--sans); font-weight: 700; }
+.art.read .alabel::after { content: " ✓"; color: var(--ok); font-size: .8em; }
+.art .nt { color: var(--mut); font: 12.5px/1.4 var(--sans); }
+.art.revoked .u { color: var(--mut); }
+.ref { color: var(--ref); background: var(--refs); border-radius: 4px; padding: 0 2px; text-decoration: none;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ref) 45%, transparent); cursor: pointer; }
+.ref.miss { background: transparent; border-bottom-style: dotted; color: inherit; }
+mark.hl { color: inherit; border-radius: 2px; padding: 0 1px; }
+mark.hl-yellow { background: var(--hl-yellow); }
+mark.hl-green { background: var(--hl-green); }
+mark.hl-blue { background: var(--hl-blue); }
+mark.hl-pink { background: var(--hl-pink); }
+.flash { animation: flash 1.8s ease-out; }
+@keyframes flash { 0% { background: var(--accs); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; outline: 2px solid var(--acc); } }
+
+.tg { background: var(--refs); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; }
+.tg b.t { display: block; font-size: 12.5px; color: var(--ref); margin-bottom: 3px; }
+.tg .ld { color: var(--mut); font-size: 13px; margin: 0 0 4px; font-style: italic; }
+.tg .body { max-height: 260px; overflow: auto; }
+.tg.miss { background: transparent; border: 1px dashed var(--line); }
+.tg.miss b.t { color: var(--mut); }
+.tg.sum { background: var(--accs); }
+.tg.sum b.t { color: var(--acc); }
+
+/* modo foco: só o texto */
+html[data-focus="1"] .chrome { display: none !important; }
+html[data-focus="1"] .reader-grid { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-focus="1"] .doc { max-width: 760px; margin: 0 auto; }
+html[data-focus="1"] .margin-col { display: none !important; }
+
+@media print {
+  .chrome, .tools, .margin-col { display: none !important; }
+}
+
+/* Alvos de toque de 44 px em telas de toque. */
+@media (pointer: coarse) {
+  .chip, .btn-sm, .toc button { min-height: 44px; }
+}

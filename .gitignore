@@ -4,3 +4,8 @@ data/raw/
 coverage/
 *.log
 data/vademecum.sqlite
+public/data/
+out/
+next-env.d.ts
+test-results/
+playwright-report/

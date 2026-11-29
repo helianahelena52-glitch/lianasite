@@ -2,7 +2,7 @@
 
 Legislação brasileira com **as remissões abertas ao lado**. Quando o texto diz "conforme o inciso I do § 1º deste artigo" ou "nos termos do art. 373, § 1º, do CPC", o dispositivo citado aparece na margem (ou logo abaixo, no celular), sem você precisar voltar páginas ou trocar de lei. Além disso: checklist de leitura, flashcards com repetição espaçada e questões geradas da letra da lei.
 
-> **Status:** etapas 1 e 2 de 6 concluídas: parser e motor de remissões com testes; coleta das 41 leis do catálogo, banco com remissões pré-calculadas, histórico de alterações, jurisprudência e coleta semanal. Veja [o plano](#plano-de-etapas).
+> **Status:** etapas 1 a 3 de 6 concluídas: parser e motor de remissões; coleta, banco, histórico e jurisprudência; leitor (Next.js, páginas estáticas). Veja [o plano](#plano-de-etapas).
 
 ## Como rodar
 
@@ -10,10 +10,35 @@ Requisitos: Node 22.13+ (o banco usa o SQLite embutido no Node, `node:sqlite`).
 
 ```bash
 npm install
-npm test              # testes (parser, remissões, coleta, banco, busca, jurisprudência)
+npm run dev           # site em http://localhost:3000 (gera public/data antes)
+npm test              # testes unitários (parser, remissões, coleta, banco, busca, jurisprudência, dados do site, contraste)
 npm run typecheck
+npm run build         # gera public/data e o site estático em out/
+npm run test:e2e      # testes no navegador (Playwright) sobre out/
 npm run db:build      # monta data/vademecum.sqlite a partir de data/
 ```
+
+## Publicar (Vercel)
+
+O site é 100% estático (`output: 'export'`): cada lei vira uma página gerada no build, e o texto completo fica em blocos JSON em `public/data/` (gerados de `data/` por `npm run site:data`, que roda antes do `next build`).
+
+1. Envie o repositório para o GitHub.
+2. Em vercel.com → *Add New Project* → importe o repositório. O Vercel detecta Next.js; o comando de build é `npm run build` e não há variáveis de ambiente.
+3. Node 22.13 ou mais novo (definido em `package.json` → `engines`).
+
+A cada coleta semanal que altera `data/`, o Vercel publica de novo automaticamente.
+
+## Leitor
+
+- **Remissões:** cada dispositivo citado aparece na margem direita (no celular, logo abaixo do artigo) e num pop-up ao passar o mouse, tocar ou apertar Enter; "Ir ao texto" leva ao dispositivo, inclusive em outra lei. Remissão não resolvida fica pontilhada, com a explicação. Em artigos longos a margem acompanha a leitura.
+- **Jurisprudência** ligada ao artigo aparece na margem, abaixo das remissões (canceladas/superadas riscadas).
+- **Sumário** (Parte/Livro/Título/Capítulo/Seção) com a contagem de lidos por seção; **ir para o artigo** (`18`, `1.015`, `54-A`, `ADCT 10`); **busca dentro da lei** (acentos ignorados, "aspas" para frase exata).
+- **Carregamento progressivo:** a página traz o sumário e o primeiro bloco; o resto vem em blocos de ~140 dispositivos conforme a leitura avança (ou ao pular para um artigo), nos dois sentidos.
+- **Leitura confortável:** fonte serifada, tamanho ajustável, tema claro/escuro (ou do sistema), modo foco.
+- **Estudo:** marcar como lido (com progresso na lei e nas seções, "marcar lei inteira", "continuar de onde parou"), grifos em 4 cores (selecione o texto), anotações por dispositivo, favoritos e "mais cobrado". Por enquanto fica no navegador (localStorage); a etapa 6 traz IndexedDB, backup e sincronização.
+- **Histórico:** artigos alterados desde que entraram no acervo ganham o botão "Histórico", com o diff por palavras.
+- **Busca global** (`/busca`): leis, súmulas e anotações, com filtros por lei e por tipo.
+- **Acessibilidade:** navegação por teclado ("pular para o conteúdo", Esc fecha o pop-up), contraste AA testado nos dois temas, alvos de toque de 44 px em telas de toque, sem rolagem horizontal no celular.
 
 ## Coletar leis
 
@@ -113,6 +138,10 @@ src/core/            lógica pura, roda no navegador e no Node
 src/collect/         coleta (Node): download + conversão
 src/juris/           jurisprudência: importação, adaptador do STF, ligação aos artigos
 src/db/              esquema SQLite, montagem do banco e busca
+src/site/            exportação dos dados estáticos do site (public/data)
+app/, components/    site Next.js (App Router): início, leis, leitor, jurisprudência, busca
+lib/                 leitura de dados no build e estado do usuário no navegador
+e2e/                 testes Playwright
 scripts/             collect, collect-juris, build-db
 scripts/dev/         ferramentas de diagnóstico (relatório de remissões, sanidade estrutural…)
 data/laws/           leis coletadas (JSON)
@@ -162,7 +191,7 @@ Regras de resolução:
 - integração com as leis reais coletadas (CDC arts. 1–119, CF arts. 1–250 + ADCT, CPC arts. 1–1.072 sem buracos; ids únicos nas 41 leis)
 - etapa 2: dispositivos, metadados, histórico e diff, remissões pré-calculadas, jurisprudência (importação, ligação automática, lista do STF), busca e montagem do banco
 
-São 253 testes no total.
+São 302 testes unitários e 14 testes no navegador (Playwright: remissões na margem e no pop-up, remissão para outra lei, link pontilhado, checklist, ir para o artigo em código grande, sumário, busca na lei, anotação/favorito/mais cobrado, grifo, ajustes, jurisprudência, busca global, teclado e celular). O workflow [`ci.yml`](.github/workflows/ci.yml) roda tudo a cada push.
 
 Para medir a qualidade em todas as leis coletadas:
 
@@ -176,7 +205,7 @@ Resultado atual nas 41 leis: **98,2%** das 9.150 remissões para leis do acervo 
 
 1. ✅ **Parser e motor de remissões com testes**
 2. ✅ **Coleta e banco:** 41 leis, metadados, remissões pré-calculadas, histórico de alterações, coleta semanal, jurisprudência (importação + STF; STJ/TST bloqueiam acesso automatizado)
-3. Leitor (Next.js, páginas estáticas, sumário, busca, remissões na margem e em pop-up)
+3. ✅ **Leitor:** Next.js + Tailwind, páginas estáticas, remissões na margem e em pop-up, sumário, busca, grifos, anotações, histórico
 4. Checklist de leitura (progresso, meta diária, sequência de dias)
 5. Flashcards (FSRS/SM-2) e questões (Cebraspe, múltipla escolha, simulados)
 6. Contas e sincronização (Supabase), PWA offline

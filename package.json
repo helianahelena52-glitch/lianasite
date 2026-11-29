@@ -11,15 +11,32 @@
     "collect": "tsx scripts/collect.ts",
     "refs:report": "tsx scripts/dev/ref-report.ts",
     "juris": "tsx scripts/collect-juris.ts",
-    "db:build": "tsx scripts/build-db.ts"
+    "db:build": "tsx scripts/build-db.ts",
+    "site:data": "tsx scripts/export-site.ts",
+    "dev": "npm run site:data && next dev",
+    "build": "npm run site:data && next build",
+    "start": "npx serve out",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
   },
   "dependencies": {
-    "linkedom": "^0.18.15"
+    "linkedom": "^0.18.15",
+    "next": "^15.5.29",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }
