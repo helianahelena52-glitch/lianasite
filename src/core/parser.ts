@@ -5,10 +5,16 @@
 import { isDeadText, isRevokedNote, norm, ordNum, romanToInt, splitNotes } from './text';
 import type { Alinea, Artigo, Heading, IndexedLaw, Inciso, LawMeta, Paragrafo, ParsedLaw } from './types';
 
+/**
+ * Versão do parser. Aumente quando mudar a forma de ler as leis: o histórico de alterações só compara
+ * coletas da mesma versão (senão uma melhoria do parser apareceria como "a lei mudou").
+ */
+export const PARSER_VERSION = 4;
+
 const ORD = '\\s*(?:[ºo°ª]|\\.º)?';
 export const RE = {
   // A letra do dispositivo vem colada ao hífen ("Art. 1º-A", "§ 2º-B"); "§ 1º - O Presidente" não é "§ 1º-O".
-  art: new RegExp(`^Art(?:igo)?\\.?\\s*(\\d{1,3}(?:\\.\\d{3})*)${ORD}(?:\\s?-([A-Z]{1,2})(?![\\wÀ-ú]))?\\s*[.\\-–—:]?\\s*(.*)$`),
+  art: new RegExp(`^Art(?:igo)?\\.?\\s*(\\d{1,3}(?:\\.\\d{3})+|\\d{1,4})${ORD}(?:\\s?-([A-Z]{1,2})(?![\\wÀ-ú]))?\\s*[.\\-–—:]?\\s*(.*)$`),
   par: new RegExp(`^§\\s*(\\d+)${ORD}(?:\\s?-([A-Z]{1,2})(?![\\wÀ-ú]))?\\s*[.\\-–—:]?\\s*(.*)$`),
   pu: /^Par[áa]grafo\s+[úu]nico\s*[.\-–—:]?\s*(.*)$/i,
   inc: /^([IVXLCDM]{1,8})(?:-([A-Z]{1,2})(?![\wÀ-ú]))?\s*[-–—]\s*(.*)$/,
@@ -45,6 +51,23 @@ export interface ParseOptions {
   fillGaps?: boolean;
 }
 
+/** "§ 1º" que recomeça a numeração (depois do parágrafo único ou de outro § 1º): sinal de artigo novo. */
+function restartsNumbering(pars: Paragrafo[], n: string): boolean {
+  return n === '1' && pars.some((x) => x.n === 'pu' || x.n === '1');
+}
+
+/** Última garantia: números repetidos no mesmo nível recebem sufixo, para os ids nunca colidirem. */
+function dedupe<T extends { n: string }>(list: T[] | undefined) {
+  if (!list) return;
+  const seen = new Set<string>();
+  for (const x of list) {
+    let n = x.n, k = 2;
+    while (seen.has(n)) n = `${x.n}_${k++}`;
+    x.n = n;
+    seen.add(n);
+  }
+}
+
 function nextInc(c: { inc: Inciso[] }, n: string): boolean {
   const last = c.inc[c.inc.length - 1];
   return romanToInt(n) === (last ? romanToInt(last.n.split('-')[0]) + 1 : 1);
@@ -71,7 +94,27 @@ export function parseLaw(raw: string, meta: LawMeta, opts: ParseOptions = {}): P
   let sawAdct = false;
   let restarted = false;
 
-  for (const line of lines) {
+  /** Número do próximo "Art." no texto, a partir da linha li (para não recriar um artigo que vem logo depois). */
+  const nextArtNum = (li: number): string | null => {
+    for (let k = li + 1; k < lines.length; k++) {
+      const mm = /^Art(?:igo)?\.?\s*(\d{1,3}(?:\.\d{3})+|\d{1,4})/.exec(lines[k]);
+      if (mm) return mm[1].replace(/\./g, '');
+    }
+    return null;
+  };
+
+  for (let li = 0; li < lines.length; li++) {
+    let line = lines[li];
+    // Número partido no HTML ("Art. 1.33 7." = art. 1.337): junta se for o próximo da sequência.
+    const split = /^(Art(?:igo)?\.?\s*)(\d[\d.]*)\s+(\d{1,3})(\s*[º°o]?\s*[.\-–—]\s)/.exec(line);
+    if (split && art) {
+      const joined = (split[2] + split[3]).replace(/\./g, '');
+      const prevN = +art.n.replace(/\./g, '').replace(/-.*/, '');
+      if (+joined > prevN && +joined <= prevN + 20 && !art.ns === !ns) {
+        const disp = +joined >= 1000 ? joined.replace(/(\d)(?=(\d{3})+$)/, '$1.') : joined;
+        line = split[1] + disp + split[4] + line.slice(split[0].length);
+      }
+    }
     if (RE.skip.test(line)) continue;
 
     // Bloco citado (redação dada a outra lei): fica no artigo como citação.
@@ -158,11 +201,31 @@ export function parseLaw(raw: string, meta: LawMeta, opts: ParseOptions = {}): P
       const p: Paragrafo = isPU
         ? { n: 'pu', label: 'Parágrafo único', text: m[1] || '', notes: [], inc: [] }
         : { n: m[1] + (m[2] ? '-' + m[2] : ''), label: '§ ' + ordNum(m[1]) + (m[2] ? '-' + m[2] : ''), text: m[3] || '', notes: [], inc: [] };
+      // "§ 6º B (VETADO)" logo depois do "§ 6º-A" é o § 6º-B.
+      const sp = /^([A-Z])\s+(.*)$/.exec(p.text);
+      if (!isPU && sp && art.par.some((x) => x.n === `${p.n}-${String.fromCharCode(sp[1].charCodeAt(0) - 1)}`)) {
+        p.n = `${p.n}-${sp[1]}`;
+        p.label = `${p.label}-${sp[1]}`;
+        p.text = sp[2];
+      }
       const lp = art.par[art.par.length - 1];
       if (lp && lp.n === p.n) {
         art.par[art.par.length - 1] = p;
         law.dup++;
-      } else art.par.push(p);
+      } else {
+        const guess = String(+art.n.replace(/\./g, '') + 1);
+        if (lp && restartsNumbering(art.par, p.n) && /^\d+$/.test(art.n.replace(/\./g, '')) && nextArtNum(li) !== guess) {
+          // Estrutura impossível (ex.: § 1º depois do parágrafo único): o caput do artigo seguinte
+          // foi todo tachado na fonte (CLT, art. 188). Criamos o artigo com um aviso.
+          const n = guess;
+          const disp = +n >= 1000 ? n.replace(/(\d)(?=(\d{3})+$)/, '$1.') : n;
+          const a: Artigo = { t: 'a', n: disp, key: (ns ? ns + '-' : '') + n, ns, label: (ns ? 'ADCT, ' : '') + 'Art. ' + ordNum(disp),
+            text: '', notes: ['(Caput tachado na fonte oficial; confira o texto vigente no Planalto)'], inc: [], par: [], orphan: true };
+          law.items.push(a);
+          art = a;
+        }
+        art.par.push(p);
+      }
       par = p;
       inc = al = null;
       last = p;
@@ -266,6 +329,17 @@ function finalize(law: ParsedLaw, fillGaps: boolean) {
     }
     law.items.splice(j + 1, 0, ...stubs);
   }
+  for (const x of law.items) {
+    if (x.t !== 'a') continue;
+    dedupe(x.par);
+    dedupe(x.inc);
+    dedupe(x.al);
+    for (const c of [x, ...x.par]) {
+      dedupe(c.inc);
+      dedupe(c.al);
+      for (const i of c.inc) dedupe(i.al);
+    }
+  }
   // Rótulos que sobraram de texto tachado ("I -", "a)", "§ 3º" sem conteúdo) são descartados.
   const empty = (u: { text: string; notes?: string[] }) => !splitNotes(u.text).text && !(u.notes && u.notes.length) && !/\(/.test(u.text);
   for (const x of law.items) {
@@ -293,7 +367,7 @@ function finalize(law: ParsedLaw, fillGaps: boolean) {
     }
     x.path = [...stack];
     if (x.stub) return;
-    const dead = fix(x);
+    const dead = x.orphan ? false : fix(x);
     let allDead = dead;
     for (const c of [x, ...x.par]) for (const a of c.al ?? []) fix(a);
     for (const i of x.inc) {

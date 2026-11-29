@@ -96,6 +96,16 @@ describe('reconhecimento — formas específicas', () => {
     'em dois turnos, por três quintos dos votos',
   ])('sem remissão: %s', (t) => expect(scanRefs(t)).toEqual([]));
 
+  it.each([
+    // CTN, art. 156, VII
+    ['o disposto no artigo 150 e seus §§ 1º e 4º;', ['a150', 'a150 p1', 'a150 p4']],
+    // CPM, art. 366
+    ['previstos nos arts. 143 e seu § 1°, 144 e seus §§ 1º e 2º', ['a143', 'a143 p1', 'a144', 'a144 p1', 'a144 p2']],
+    // CPP, art. 13-A
+    ['Nos crimes previstos nos arts. 148, 149 e 149-A, no § 3º do art. 158 e no art. 159 do Decreto-Lei no 2.848, de 7 de dezembro de 1940 (Código Penal)',
+      ['dl2848 a148', 'dl2848 a149', 'dl2848 a149-A', 'dl2848 a158 p3', 'dl2848 a159']],
+  ])('possessivo e "no" que abre item: %s', (t, exp) => expect(items(t)).toEqual(exp));
+
   it('não confunde número de dias com artigo', () => {
     expect(items('observado o prazo do art. 10, 15 dias depois')).toEqual(['a10']);
   });

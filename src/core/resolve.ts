@@ -58,6 +58,11 @@ function label(short: string, artKey: string | null, par?: string | null, inc?: 
 const miss = (reason: MissingReason, lbl: string, lawId?: string): Target => ({ ok: false, lawId, label: lbl, reason, why: WHY[reason] });
 
 export function resolve(it: RefItem, ctx: RefContext, repo: LawRepo): Target {
+  if (ctx.defaultLaw && !it.law && it.art && /^\d/.test(it.art)) {
+    // Lei declarada no caput vale para os incisos; se não resolver lá, tenta na própria lei.
+    const d = resolveOnce({ ...it, law: ctx.defaultLaw }, { ...ctx, defaultLaw: undefined }, repo);
+    if (d.ok || d.reason === 'law-not-in-collection') return d;
+  }
   const t = resolveOnce(it, ctx, repo);
   // Dentro do ADCT, "art. 233" sem lei indicada pode ser do corpo permanente da Constituição.
   if (!t.ok && ctx.ns === 'ADCT' && (!it.law || it.law.self) && it.art && /^\d/.test(it.art)) {

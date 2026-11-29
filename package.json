@@ -9,7 +9,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "collect": "tsx scripts/collect.ts",
-    "refs:report": "tsx scripts/dev/ref-report.ts"
+    "refs:report": "tsx scripts/dev/ref-report.ts",
+    "juris": "tsx scripts/collect-juris.ts",
+    "db:build": "tsx scripts/build-db.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

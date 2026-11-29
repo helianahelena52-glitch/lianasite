@@ -1,0 +1,177 @@
+[
+ {
+  "id": "stj-sumula-297",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 297,
+  "text": "O Código de Defesa do Consumidor é aplicável às instituições financeiras.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art3:p2",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-479",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 479,
+  "text": "As instituições financeiras respondem objetivamente pelos danos gerados por fortuito interno relativo a fraudes e delitos praticados por terceiros no âmbito de operações bancárias.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art14",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-385",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 385,
+  "text": "Da anotação irregular em cadastro de proteção ao crédito, não cabe indenização por dano moral, quando preexistente legítima inscrição, ressalvado o direito ao cancelamento.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art43",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-359",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 359,
+  "text": "Cabe ao órgão mantenedor do Cadastro de Proteção ao Crédito a notificação do devedor antes de proceder à inscrição.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art43:p2",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-404",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 404,
+  "text": "É dispensável o aviso de recebimento (AR) na carta de comunicação ao consumidor sobre a negativação de seu nome em bancos de dados e cadastros.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art43:p2",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-323",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 323,
+  "text": "A inscrição do nome do devedor pode ser mantida nos serviços de proteção ao crédito até o prazo máximo de cinco anos, independentemente da prescrição da execução.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art43:p1",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-548",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 548,
+  "text": "Incumbe ao credor a exclusão do registro da dívida em nome do devedor no cadastro de inadimplentes no prazo de cinco dias úteis, a partir do integral e efetivo pagamento do débito.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art43",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-532",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 532,
+  "text": "Constitui prática comercial abusiva o envio de cartão de crédito sem prévia e expressa solicitação do consumidor, configurando-se ato ilícito indenizável e sujeito à aplicação de multa administrativa.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cdc:art39:iIII",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-381",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 381,
+  "text": "Nos contratos bancários, é vedado ao julgador conhecer, de ofício, da abusividade das cláusulas.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": []
+ },
+ {
+  "id": "stj-sumula-382",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 382,
+  "text": "A estipulação de juros remuneratórios superiores a 12% ao ano, por si só, não indica abusividade.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": []
+ },
+ {
+  "id": "stj-sumula-37",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 37,
+  "text": "São cumuláveis as indenizações por dano material e dano moral oriundos do mesmo fato.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": [
+   {
+    "unit": "cf88:art5:iX",
+    "how": "manual"
+   }
+  ]
+ },
+ {
+  "id": "stj-sumula-54",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 54,
+  "text": "Os juros moratórios fluem a partir do evento danoso, em caso de responsabilidade extracontratual.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": []
+ },
+ {
+  "id": "stj-sumula-362",
+  "court": "STJ",
+  "kind": "sumula",
+  "number": 362,
+  "text": "A correção monetária do valor da indenização do dano moral incide desde a data do arbitramento.",
+  "status": "vigente",
+  "source": "curadoria (protótipo)",
+  "refs": []
+ }
+]

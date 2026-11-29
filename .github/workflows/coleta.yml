@@ -1,0 +1,47 @@
+# Coleta semanal: baixa as leis do Planalto, registra o histórico de alterações,
+# roda os testes e, se tudo passar, grava os dados atualizados no repositório.
+name: Coleta semanal
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # segundas, 06:17 UTC (03:17 em Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coleta
+  cancel-in-progress: false
+
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Coletar leis
+        run: npm run collect
+      - name: Coletar jurisprudência do STF (o servidor às vezes bloqueia; não interrompe a coleta)
+        run: npm run juris -- stf
+        continue-on-error: true
+      - name: Testes
+        run: npm test
+      - name: Banco
+        run: npm run db:build
+      - name: Gravar dados atualizados
+        run: |
+          git config user.name "coleta-automatica"
+          git config user.email "coleta-automatica@users.noreply.github.com"
+          git add data/laws data/history data/manifest.json data/precedents
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+          else
+            git commit -m "Coleta semanal: $(date -u +%Y-%m-%d)"
+            git push
+          fi

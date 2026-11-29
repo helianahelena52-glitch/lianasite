@@ -46,6 +46,8 @@ const KIND: Record<string, LawKind> = {
 
 export interface Recognizer {
   scan(text: string): RefSpan[];
+  /** Menções a leis fora de qualquer remissão ("todos tipificados no Código Penal:"). */
+  lawMentions(text: string): RefLawSpec[];
   /** Tokens e itens de um trecho, para depuração. */
   debug(text: string): { spans: RefSpan[]; toks: string[][] };
 }
@@ -73,10 +75,10 @@ export function createRecognizer(catalog: LawMeta[] = CATALOG): Recognizer {
     ['inckw', /[Ii]ncisos?\s+(?=[IVXLC])/y],
     ['alkw', /[Aa]l[íi]neas?\s+(?=["“'‘]?[a-z]["”'’]?(?:[\s,;.)]|$))/y],
     ['caput', new RegExp(`(?:o\\s+)?["“]?caput["”]?${W}`, 'y')],
-    ['num', /(\d{1,3}(?:\.\d{3})*)(?!\d|\.\d)(?:\s*[ºo°](?![a-zà-ú])(?:\.(?=\s+(?:d[aoe]s?|n[aoe]s?)\s))?)?(?:\s*-\s*([A-Z]{1,2})(?![\wÀ-ú]))?(?!\s*(?:dias?|anos?|meses|m[êe]s|horas?|minutos|vezes|%|salários|reais|por\s+cento|\/\d))(?![\d,.]\d)/y],
+    ['num', /(\d{1,3}(?:\.\d{3})+|\d{1,4})(?!\d|\.\d)(?:\s*[ºo°](?![a-zà-ú])(?:\.(?=\s+(?:d[aoe]s?|n[aoe]s?)\s))?)?(?:\s*-\s*([A-Z]{1,2})(?![\wÀ-ú]))?(?!\s*(?:dias?|anos?|meses|m[êe]s|horas?|minutos|vezes|%|salários|reais|por\s+cento|\/\d))(?![\d,.]\d)/y],
     ['roman', /([IVXLC]{1,8})(?![\wÀ-ú])(?:\s*-\s*([A-Z]{1,2})(?![\wÀ-ú]))?/y],
     ['letter', /["“'‘]?([a-z])["”'’]?(?=[\s,;.)]|$)/y],
-    ['conn', /(?:d[oa]s?|n[oa]s?|e|ou|o|os|a|ao|aos|à|às|at[ée]|c\/c|combinado\s+com|combinados\s+com|todos\s+d[oa]s?|bem\s+como(?:\s+[oa]s?)?|respectivamente|também)(?![\wÀ-ú])/y],
+    ['conn', /(?:d[oa]s?|n[oa]s?|e|ou|o|os|a|ao|aos|à|às|seus?|suas?|at[ée]|c\/c|combinado\s+com|combinados\s+com|todos\s+d[oa]s?|bem\s+como(?:\s+[oa]s?)?|respectivamente|também)(?![\wÀ-ú])/y],
     ['sep', /[\s,]+|;\s*(?=(?:e\s+)?\d)/y],
   ];
 
@@ -160,9 +162,27 @@ export function createRecognizer(catalog: LawMeta[] = CATALOG): Recognizer {
     }
   }
 
+  const lawnumRe = TK.find(([t]) => t === 'lawnum')![1];
+  const namedLoose = new RegExp(namedRe.source, 'g');
+  const lawnumLoose = new RegExp(lawnumRe.source, 'g');
+
   return {
     scan(text) {
       return scanWith(text).spans;
+    },
+    lawMentions(text) {
+      const spans = scanWith(text).spans;
+      const inSpan = (i: number) => spans.some((s) => i >= s.start && i < s.end);
+      const out: { i: number; spec: RefLawSpec }[] = [];
+      for (const [re, ty] of [[namedLoose, 'named'], [lawnumLoose, 'lawnum']] as const) {
+        re.lastIndex = 0;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(text))) {
+          if (!inSpan(m.index)) out.push({ i: m.index, spec: lawSpec({ ty, r: m, s: m.index, e: m.index + m[0].length }) });
+          if (!m[0]) re.lastIndex++;
+        }
+      }
+      return out.sort((x, y) => x.i - y.i).map((x) => x.spec);
     },
     debug(text) {
       return scanWith(text);
@@ -249,6 +269,7 @@ function buildItems(toks: Tok[], lawSpec: (t: Tok) => RefLawSpec): RefItem[] {
   };
   const setF = (k: Field, v: string, implied = false) => {
     const and = andSeen;
+    const deLocal = de && !implied;
     const d = (de || implied) && !(and && !implied);
     de = false;
     andSeen = false;
@@ -304,12 +325,13 @@ function buildItems(toks: Tok[], lawSpec: (t: Tok) => RefLawSpec): RefItem[] {
       cur[k] = v;
       return;
     }
-    if (outer && (asc || and)) {
+    if (outer && (asc || and || deLocal)) {
       // "parágrafo único do art. 6º e no inciso VI do caput do art. 203": novo item.
+      // "arts. 148 e 149-A, no § 3º do art. 158": o "no" também abre item novo.
       push();
       const nc: RefItem = {};
       inherited = new Set();
-      if (!asc && cur.art != null && k !== 'art') {
+      if (!asc && !deLocal && cur.art != null && k !== 'art') {
         nc.art = cur.art;
         inherited.add('art');
       }

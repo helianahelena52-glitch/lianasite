@@ -3,3 +3,4 @@ data/raw/
 .next/
 coverage/
 *.log
+data/vademecum.sqlite

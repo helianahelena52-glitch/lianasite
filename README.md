@@ -2,16 +2,17 @@
 
 Legislação brasileira com **as remissões abertas ao lado**. Quando o texto diz "conforme o inciso I do § 1º deste artigo" ou "nos termos do art. 373, § 1º, do CPC", o dispositivo citado aparece na margem (ou logo abaixo, no celular), sem você precisar voltar páginas ou trocar de lei. Além disso: checklist de leitura, flashcards com repetição espaçada e questões geradas da letra da lei.
 
-> **Status:** etapa 1 de 6 concluída (parser e motor de remissões com testes), com as 41 leis do catálogo já coletadas em `data/laws/`. Veja [o plano](#plano-de-etapas).
+> **Status:** etapas 1 e 2 de 6 concluídas: parser e motor de remissões com testes; coleta das 41 leis do catálogo, banco com remissões pré-calculadas, histórico de alterações, jurisprudência e coleta semanal. Veja [o plano](#plano-de-etapas).
 
 ## Como rodar
 
-Requisitos: Node 20+.
+Requisitos: Node 22.13+ (o banco usa o SQLite embutido no Node, `node:sqlite`).
 
 ```bash
 npm install
-npm test              # suíte do parser e do motor de remissões
+npm test              # testes (parser, remissões, coleta, banco, busca, jurisprudência)
 npm run typecheck
+npm run db:build      # monta data/vademecum.sqlite a partir de data/
 ```
 
 ## Coletar leis
@@ -26,7 +27,18 @@ npm run collect -- --offline cdc    # reprocessa o HTML já baixado (data/raw/)
 
 > Atrás de um proxy HTTP (ambientes corporativos, sandboxes), o `fetch` do Node só usa o proxy com `NODE_USE_ENV_PROXY=1 npm run collect` (Node ≥ 22.21).
 
-Defeitos do HTML oficial que o coletor já trata: `</body></html>` no meio da página (CF), `<body>` depois do conteúdo e codificação UTF-16 (Lei Maria da Penha), lei que é anexo do decreto que a aprova (CLT — `annexBody: true` no catálogo), rótulos que sobram de texto tachado, artigos inteiramente tachados (viram marcador "Revogado"), inciso sem travessão e "§ 1º - O…" confundido com "§ 1º-O".
+Além da lei estruturada, a coleta grava:
+
+- `data/history/<id>.json` — o que mudou em cada dispositivo (incluído, alterado, removido) desde a coleta anterior, comparando pelo id estável. Só compara coletas feitas com a mesma versão do parser (`PARSER_VERSION`), para uma melhoria do parser nunca aparecer como "a lei mudou".
+- `data/manifest.json` — resumo do acervo: link oficial, URN LexML, data da lei, ementa, número de artigos, quando foi verificada (`collectedAt`) e quando o texto mudou pela última vez (`updatedAt`, o "atualizado em …" do site).
+
+Os metadados (número, data, ementa) saem do cabeçalho da própria página do Planalto; a URN LexML é montada a partir deles. A API do LexML exige um desafio anti-robô em JavaScript e não é usada na coleta automática.
+
+Defeitos do HTML oficial que o coletor já trata: `</body></html>` no meio da página (CF), `<body>` depois do conteúdo e codificação UTF-16 (Lei Maria da Penha), lei que é anexo do decreto que a aprova (CLT — `annexBody: true` no catálogo), rótulos que sobram de texto tachado, artigos inteiramente tachados (viram marcador "Revogado"), inciso sem travessão, "§ 1º - O…" confundido com "§ 1º-O", "§ 6º B" no lugar de "§ 6º-B", número de artigo sem ponto de milhar ("Art. 1337.") ou partido no HTML ("Art. 1.33 7."), e caput tachado com os parágrafos não tachados (CLT, art. 188: o artigo é recriado com o aviso "caput tachado na fonte oficial; confira no Planalto").
+
+### Coleta semanal
+
+[`.github/workflows/coleta.yml`](.github/workflows/coleta.yml) roda toda segunda-feira (e sob demanda): coleta as leis, tenta a jurisprudência do STF, roda os testes, monta o banco e, se tudo passar, grava os dados atualizados no repositório.
 
 ### Acrescentar uma lei
 
@@ -39,7 +51,50 @@ Inclua uma entrada em [`src/core/catalog.ts`](src/core/catalog.ts):
 
 e rode `npm run collect -- lsa`. A partir daí, qualquer lei que cite "Lei nº 6.404" ou "Lei das Sociedades por Ações" passa a ter a remissão resolvida.
 
-## Arquitetura (até aqui)
+## Jurisprudência
+
+Enunciados ficam em `data/precedents/*.json` (súmulas, súmulas vinculantes, OJs do TST, temas de repercussão geral e repetitivos), com a situação (vigente, cancelada, superada, revisada). Cada enunciado é ligado aos artigos de três formas:
+
+- **automática:** o motor de remissões lê o enunciado ("art. 5º, LV, da CF") e liga ao dispositivo;
+- **curadoria:** o sufixo `[cdc 3 §2]` na importação ou o arquivo `data/precedents/links.json` (`{"stj-sumula-297": ["cdc:art3:p2"]}`);
+- **fonte:** a "referência legislativa" da página do tribunal, quando disponível.
+
+```bash
+npm run juris -- stf                         # súmulas e vinculantes do STF
+npm run juris -- import enunciados.txt STJ   # um por linha, como no protótipo
+```
+
+Formato de importação:
+
+```
+Súmula 297 do STJ: O Código de Defesa do Consumidor é aplicável às instituições financeiras. [cdc 3 §2]
+Súmula Vinculante 25: É ilícita a prisão civil de depositário infiel, qualquer que seja a modalidade do depósito.
+OJ 394 da SDI-1 do TST: …
+Tema 1046 RG: …
+Tema Repetitivo 1061: …
+Súmula 4/STF: … (cancelada)
+```
+
+**Limitação atual:** os sites do STJ e do TST bloqueiam acesso automatizado (HTTP 403 ou desafio em JavaScript), e o do STF bloqueia o IP depois de poucas requisições. O coletor do STF espera 3 s entre páginas e para no primeiro bloqueio; a lista do STF (número + situação) é lida e testada contra a página oficial salva em `tests/fixtures/juris/`. Hoje a base traz as 13 súmulas do STJ que vieram do protótipo; para o acervo completo, a importação acima é o caminho garantido.
+
+## Banco
+
+`npm run db:build` gera `data/vademecum.sqlite` ([esquema](src/db/schema.sql)):
+
+| tabela | conteúdo |
+|---|---|
+| `laws` | leis, link oficial, URN, datas de verificação e de atualização |
+| `headings` | sumário (Parte/Livro/Título/Capítulo/Seção) |
+| `units` | dispositivos: id estável, rótulo, citação, texto, notas, ordem, pai, caminho no sumário |
+| `refs` | remissões pré-calculadas: origem, posição do trecho, destino (ou motivo de não resolver) |
+| `unit_history` | histórico de alterações por dispositivo |
+| `precedents`, `precedent_refs` | jurisprudência e ligações com os artigos |
+| `search` | busca de texto completo (FTS5): acentos ignorados, "aspas" para frase exata, `-palavra`, `lei:cdc`, `tipo:sumula` |
+| `user_progress`, `notes`, `cards`, `reviews`, `questions`, `answers` | dados do usuário (usados a partir das etapas 4–6) |
+
+Números atuais: 41 leis, 36.558 dispositivos, 9.480 remissões pré-calculadas, montado em cerca de 1 s.
+
+## Arquitetura
 
 ```
 src/core/            lógica pura, roda no navegador e no Node
@@ -51,8 +106,14 @@ src/core/            lógica pura, roda no navegador e no Node
   catalog.ts         acervo: id, número, URL oficial e nomes/siglas pelos quais cada lei é citada
   refs.ts            motor de remissões — reconhecimento
   resolve.ts         motor de remissões — resolução (liga ao dispositivo ou explica por que não deu)
+  units.ts           lei → dispositivos (linhas da tabela units)
+  precompute.ts      remissões pré-calculadas (inclui "lei declarada no caput")
+  history.ts         diff entre coletas e diff por palavras
+  meta.ts            número, data, ementa e URN LexML a partir do cabeçalho
 src/collect/         coleta (Node): download + conversão
-scripts/collect.ts   CLI de coleta
+src/juris/           jurisprudência: importação, adaptador do STF, ligação aos artigos
+src/db/              esquema SQLite, montagem do banco e busca
+scripts/             collect, collect-juris, build-db
 scripts/dev/         ferramentas de diagnóstico (relatório de remissões, sanidade estrutural…)
 data/laws/           leis coletadas (JSON)
 tests/               Vitest
@@ -98,9 +159,10 @@ Regras de resolução:
 - formas específicas de citação, leis citadas e frases que **não** devem gerar remissão
 - regras de resolução (ordem de busca do inciso, artigo anterior, ADCT, lei fora do acervo…)
 - parser: estrutura, notas, versões antigas repetidas, texto citado entre aspas, tachado, HTML malformado do Planalto, ADCT, decodificação
-- integração com as leis reais coletadas (CDC arts. 1–119, CF arts. 1–250 + ADCT, CPC arts. 1–1.072 sem buracos)
+- integração com as leis reais coletadas (CDC arts. 1–119, CF arts. 1–250 + ADCT, CPC arts. 1–1.072 sem buracos; ids únicos nas 41 leis)
+- etapa 2: dispositivos, metadados, histórico e diff, remissões pré-calculadas, jurisprudência (importação, ligação automática, lista do STF), busca e montagem do banco
 
-São 226 testes no total.
+São 253 testes no total.
 
 Para medir a qualidade em todas as leis coletadas:
 
@@ -108,15 +170,12 @@ Para medir a qualidade em todas as leis coletadas:
 npm run refs:report
 ```
 
-Resultado atual nas 41 leis: **97,5%** das 9.144 remissões para leis do acervo resolvem (outras 328 apontam para leis ainda fora do catálogo e viram link pontilhado). O que sobra é, em boa parte, texto que cita redação antiga (ex.: "art. 155, I, "a"" da versão anterior da CF) e dois padrões a tratar na etapa 2:
-
-- lei declarada no caput valendo para os incisos (Lei 8.072, art. 1º: "todos tipificados no … Código Penal: I - homicídio (art. 121)")
-- "o disposto no art. 16 e as regras do art. 77 da Constituição" (o primeiro artigo fica sem lei; registrado como limitação conhecida no teste)
+Resultado atual nas 41 leis: **98,2%** das 9.150 remissões para leis do acervo resolvem (outras 330 apontam para leis ainda fora do catálogo e viram link pontilhado). O que sobra é, em boa parte, texto que cita redação antiga (ex.: "art. 155, I, "a"" da versão anterior da CF) ou dispositivos que o próprio Planalto deixou tachados. Limitação conhecida, registrada no teste: em "o disposto no art. 16 e as regras do art. 77 da Constituição" o primeiro artigo fica sem lei indicada.
 
 ## Plano de etapas
 
 1. ✅ **Parser e motor de remissões com testes**
-2. Coleta completa e banco: todas as leis do catálogo, metadados do LexML, remissões pré-calculadas, histórico de alterações por artigo, coleta semanal (GitHub Actions), jurisprudência (súmulas STF/STJ/TST, teses)
+2. ✅ **Coleta e banco:** 41 leis, metadados, remissões pré-calculadas, histórico de alterações, coleta semanal, jurisprudência (importação + STF; STJ/TST bloqueiam acesso automatizado)
 3. Leitor (Next.js, páginas estáticas, sumário, busca, remissões na margem e em pop-up)
 4. Checklist de leitura (progresso, meta diária, sequência de dias)
 5. Flashcards (FSRS/SM-2) e questões (Cebraspe, múltipla escolha, simulados)

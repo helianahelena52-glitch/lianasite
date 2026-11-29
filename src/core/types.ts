@@ -84,6 +84,8 @@ export interface Artigo {
   /** Índices (em law.items) dos títulos/capítulos acima deste artigo. */
   path?: number[];
   revoked?: boolean;
+  /** Artigo cujo caput foi tachado na fonte, mas os parágrafos não (o parser o recria com aviso). */
+  orphan?: boolean;
   /** Marcador criado pelo parser para artigo totalmente tachado na fonte. */
   stub?: boolean;
 }
@@ -140,6 +142,8 @@ export interface RefContext {
   par?: string | null;
   /** Inciso onde o texto está (para "alínea a" sem inciso indicado). */
   inc?: string | null;
+  /** Lei declarada no caput ("crimes tipificados no Código Penal:"), padrão para remissões sem lei nos incisos. */
+  defaultLaw?: RefLawSpec;
 }
 
 export type MissingReason =
