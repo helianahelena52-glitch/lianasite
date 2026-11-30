@@ -1,0 +1,14 @@
+# Publicação na Netlify: site estático gerado em out/.
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_PUBLIC_SITE_URL = "https://vademecum-vivo.netlify.app"
+
+# O service worker precisa ser sempre revalidado para as atualizações chegarem.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

@@ -120,6 +120,7 @@ Enunciados ficam em `data/precedents/*.json` (súmulas, súmulas vinculantes, OJ
 
 ```bash
 npm run juris -- stf                         # súmulas e vinculantes do STF
+npm run juris -- stj VerbetesSTJ.pdf         # todas as súmulas do STJ (PDF oficial)
 npm run juris -- import enunciados.txt STJ   # um por linha, como no protótipo
 ```
 
@@ -134,7 +135,9 @@ Tema Repetitivo 1061: …
 Súmula 4/STF: … (cancelada)
 ```
 
-**Limitação atual:** os sites do STJ e do TST bloqueiam acesso automatizado (HTTP 403 ou desafio em JavaScript), e o do STF bloqueia o IP depois de poucas requisições. O coletor do STF espera 3 s entre páginas e para no primeiro bloqueio; a lista do STF (número + situação) é lida e testada contra a página oficial salva em `tests/fixtures/juris/`. Hoje a base traz as 13 súmulas do STJ que vieram do protótipo; para o acervo completo, a importação acima é o caminho garantido.
+**STJ:** o site bloqueia acesso automatizado. Baixe pelo navegador o [PDF oficial dos enunciados](https://scon.stj.jus.br/docs_internet/jurisprudencia/tematica/download/SU/Verbetes/VerbetesSTJ.pdf) e rode `npm run juris -- stj VerbetesSTJ.pdf` (precisa do `pdftotext`, do pacote poppler-utils). O PDF já marca as súmulas canceladas e revogadas. Para atualizar, baixe de novo e repita.
+
+**Limitação atual:** o TST também bloqueia acesso automatizado e ainda não há conversor para os arquivos dele; o STF bloqueia o IP depois de muitas requisições. O coletor do STF espera 3 s entre páginas e para no primeiro bloqueio.
 
 ## Banco
 

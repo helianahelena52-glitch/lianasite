@@ -10,7 +10,7 @@ import { norm } from '../core/text';
 
 export type Court = 'STF' | 'STJ' | 'TST';
 export type PrecedentKind = 'sumula' | 'sv' | 'oj' | 'tema-rg' | 'repetitivo';
-export type PrecedentStatus = 'vigente' | 'cancelada' | 'superada' | 'revisada';
+export type PrecedentStatus = 'vigente' | 'cancelada' | 'revogada' | 'superada' | 'revisada';
 
 export interface Precedent {
   /** "stf-sv-11", "stj-sumula-297", "tst-oj-sdi1-394", "stf-tema-rg-1046", "stj-repetitivo-1061". */

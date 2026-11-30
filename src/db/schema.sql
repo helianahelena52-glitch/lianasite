@@ -83,7 +83,7 @@ CREATE TABLE precedents (
   organ  TEXT,
   label  TEXT NOT NULL,
   text   TEXT NOT NULL,
-  status TEXT NOT NULL,                   -- vigente | cancelada | superada | revisada
+  status TEXT NOT NULL,                   -- vigente | cancelada | revogada | superada | revisada
   date   TEXT,
   source TEXT
 );

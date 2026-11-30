@@ -45,3 +45,9 @@ jobs:
             git commit -m "Coleta semanal: $(date -u +%Y-%m-%d)"
             git push
           fi
+
+  # O commit feito pela coleta não dispara outros workflows; por isso a publicação é chamada aqui.
+  publicar:
+    needs: coleta
+    uses: ./.github/workflows/publicar.yml
+    secrets: inherit

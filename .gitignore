@@ -12,3 +12,4 @@ playwright-report/
 *.tsbuildinfo
 .env*.local
 .env
+.netlify/

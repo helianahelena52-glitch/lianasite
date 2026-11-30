@@ -19,7 +19,7 @@ export default function JurisList({ items }: { items: SitePrecedent[] }) {
     const nq = norm(q.trim());
     return items
       .filter((p) => (!court || p.court === court) && (!status || p.status === status) && (!nq || norm(`${p.label} ${p.text}`).includes(nq)))
-      .sort((a, b) => a.court.localeCompare(b.court) || a.kind.localeCompare(b.kind) || 0);
+      .sort((a, b) => a.court.localeCompare(b.court) || a.label.localeCompare(b.label, 'pt', { numeric: true }));
   }, [items, q, court, status]);
   return (
     <>
@@ -32,7 +32,7 @@ export default function JurisList({ items }: { items: SitePrecedent[] }) {
         </select>
         <label className="sr-only" htmlFor="js">Situação</label>
         <select id="js" className="field !w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Todas as situações</option><option value="vigente">Vigentes</option><option value="cancelada">Canceladas</option><option value="superada">Superadas</option>
+          <option value="">Todas as situações</option><option value="vigente">Vigentes</option><option value="cancelada">Canceladas</option><option value="revogada">Revogadas</option><option value="superada">Superadas</option>
         </select>
       </div>
       <p className="text-sm text-mut" aria-live="polite">{list.length} enunciado(s)</p>
@@ -57,7 +57,7 @@ export default function JurisList({ items }: { items: SitePrecedent[] }) {
         ))}
       </ul>
       <p className="mt-6 text-sm text-mut">
-        Para acrescentar enunciados, use <code>npm run juris -- import arquivo.txt</code> (um por linha, ex.: <code>Súmula 297 do STJ: … [cdc 3 §2]</code>). Veja o README.
+        Confira sempre a redação no site do tribunal.
       </p>
     </>
   );

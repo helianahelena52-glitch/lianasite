@@ -1,0 +1,37 @@
+# Publica o site na Netlify: a cada envio para a main, depois da coleta semanal e sob demanda.
+# Precisa do segredo NETLIFY_AUTH_TOKEN (gh secret set NETLIFY_AUTH_TOKEN).
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main # inclui o commit feito pela coleta
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_SITE_URL: https://vademecum-vivo.netlify.app
+      - name: Enviar para a Netlify
+        run: npx --yes netlify-cli@27 deploy --prod --no-build --dir=out
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: 39985d92-715a-4795-855c-efbe408e079b

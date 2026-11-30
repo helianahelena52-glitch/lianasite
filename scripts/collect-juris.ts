@@ -2,6 +2,7 @@
  * Jurisprudência.
  *
  *   npm run juris -- stf                       # coleta súmulas e súmulas vinculantes do STF
+ *   npm run juris -- stj VerbetesSTJ.pdf       # todas as súmulas do STJ, do PDF oficial (precisa do pdftotext)
  *   npm run juris -- import arquivo.txt [STJ]  # importa enunciados colados (um por linha)
  *
  * Formato de importação (o mesmo do protótipo):
@@ -11,10 +12,12 @@
  *
  * STJ e TST bloqueiam acesso automatizado (HTTP 403 / desafio JavaScript); use a importação.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fetchBytes } from '../src/collect/planalto';
 import { parsePasted, precedentId, type Court, type Precedent } from '../src/juris/precedents';
 import { parseStfDetail, parseStfList, STF_BASE } from '../src/juris/stf';
+import { parseStjVerbetes } from '../src/juris/stj';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const read = (f: string): Precedent[] => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : []);
@@ -66,6 +69,18 @@ if (cmd === 'stf') {
   write(file, merged);
   console.log(`${merged.length} enunciados do STF com texto em ${file}${blocked ? ' (coleta interrompida por bloqueio do servidor)' : ''}`);
   if (blocked) process.exitCode = 2;
+} else if (cmd === 'stj') {
+  const [src] = rest;
+  if (!src) throw new Error('uso: npm run juris -- stj VerbetesSTJ.pdf');
+  const text = src.toLowerCase().endsWith('.pdf') ? execFileSync('pdftotext', ['-raw', src, '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) : readFileSync(src, 'utf8');
+  const incoming = parseStjVerbetes(text);
+  if (!incoming.length) throw new Error('nenhuma súmula reconhecida no arquivo');
+  const have = new Set(incoming.map((p) => p.number));
+  const missing = Array.from({ length: Math.max(...have) }, (_, i) => i + 1).filter((n) => !have.has(n));
+  const file = 'data/precedents/stj.json';
+  write(file, merge(read(file), incoming));
+  console.log(`${incoming.length} súmulas do STJ em ${file} (${incoming.filter((p) => p.status !== 'vigente').length} canceladas ou revogadas)`);
+  if (missing.length) console.log(`atenção: faltam os números ${missing.join(', ')}`);
 } else if (cmd === 'import') {
   const [src, court] = rest;
   if (!src) throw new Error('uso: npm run juris -- import arquivo.txt [STF|STJ|TST]');
@@ -74,6 +89,6 @@ if (cmd === 'stf') {
   write(file, merge(read(file), incoming.map((p) => ({ ...p, source: p.source ?? 'importação manual' }))));
   console.log(`${incoming.length} enunciado(s) importado(s) para ${file}`);
 } else {
-  console.log('uso: npm run juris -- stf | import arquivo.txt [tribunal]');
+  console.log('uso: npm run juris -- stf | stj arquivo.pdf | import arquivo.txt [tribunal]');
   process.exitCode = 1;
 }
