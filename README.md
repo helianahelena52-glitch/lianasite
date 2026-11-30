@@ -137,6 +137,8 @@ Súmula 4/STF: … (cancelada)
 
 **STJ:** o site bloqueia acesso automatizado. Baixe pelo navegador o [PDF oficial dos enunciados](https://scon.stj.jus.br/docs_internet/jurisprudencia/tematica/download/SU/Verbetes/VerbetesSTJ.pdf) e rode `npm run juris -- stj VerbetesSTJ.pdf` (precisa do `pdftotext`, do pacote poppler-utils). O PDF já marca as súmulas canceladas e revogadas. Para atualizar, baixe de novo e repita.
 
+**STF:** `npm run juris -- stf` baixa as súmulas e as vinculantes que ainda não estão em `data/precedents/stf.json` (a primeira vez leva cerca de 40 minutos). A situação é a marcada pelo portal; confira lá antes de citar.
+
 **Limitação atual:** o TST também bloqueia acesso automatizado e ainda não há conversor para os arquivos dele; o STF bloqueia o IP depois de muitas requisições. O coletor do STF espera 3 s entre páginas e para no primeiro bloqueio.
 
 ## Banco

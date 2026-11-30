@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fetchBytes } from '../src/collect/planalto';
 import { parsePasted, precedentId, type Court, type Precedent } from '../src/juris/precedents';
-import { parseStfDetail, parseStfList, STF_BASE } from '../src/juris/stf';
+import { cleanStfText, parseStfDetail, parseStfList, STF_BASE } from '../src/juris/stf';
 import { parseStjVerbetes } from '../src/juris/stj';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -56,16 +56,24 @@ if (cmd === 'stf') {
         try {
           const d = parseStfDetail(new TextDecoder().decode(await fetchBytes(it.url, 1)), it.number);
           if (d.text) p.text = d.text;
+          if (d.status) p.status = d.status;
           await sleep(3000);
         } catch (e) {
           console.error(`✗ ${id}: ${(e as Error).message} — parando para não piorar o bloqueio`);
           blocked = true;
         }
       }
+      // Limpa também o que veio de coletas anteriores; a situação já conhecida não volta para "vigente".
+      const clean = cleanStfText(p.text);
+      p.text = clean.text;
+      if (clean.status) p.status = clean.status;
+      else if (p.status === 'vigente' && old && old.status !== 'vigente') p.status = old.status;
       out.push(p);
     }
   }
-  const merged = merge(have, out).filter((p) => p.text);
+  // merge() mantém o texto antigo quando o novo está vazio: por isso a limpeza também tira o que ficou sem enunciado.
+  const empty = new Set(out.filter((p) => !p.text).map((p) => p.id));
+  const merged = merge(have, out).filter((p) => p.text && !empty.has(p.id));
   write(file, merged);
   console.log(`${merged.length} enunciados do STF com texto em ${file}${blocked ? ' (coleta interrompida por bloqueio do servidor)' : ''}`);
   if (blocked) process.exitCode = 2;

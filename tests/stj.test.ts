@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cleanStfText, parseStfList } from '../src/juris/stf';
 import { parseStjVerbetes } from '../src/juris/stj';
 
 const pdf = `\uf06e, SÚMULA 603 (SÚMULA CANCELADA) VEJA MAIS
@@ -28,5 +29,20 @@ describe('súmulas do STJ (PDF oficial)', () => {
   });
   it('falha quando o formato não é reconhecido', () => {
     expect(() => parseStjVerbetes('SÚMULA 1 VEJA MAIS\nTexto sem referência.')).toThrow(/referência/);
+  });
+});
+
+describe('súmulas do STF (páginas do portal)', () => {
+  it('reconhece links com &nbsp; no número', () => {
+    const l = parseStfList('<a href="sumariosumulas.asp?base=26&sumula=1185">\n\tSúmula Vinculante&nbsp;1\n&nbsp;\n</a>');
+    expect(l.map((x) => x.number)).toEqual([1]);
+  });
+  it('fica só com o enunciado e lê a situação', () => {
+    expect(cleanStfText('É vedada a expulsão. Jurisprudência selecionada &#9679; Condições')).toEqual({ text: 'É vedada a expulsão.' });
+    expect(cleanStfText('A taxa é inconstitucional. ( revogada) Aplicação em julgados do STF')).toEqual({ text: 'A taxa é inconstitucional.', status: 'revogada' });
+    expect(cleanStfText('Regula-se pela lei vigente. (alterada)')).toEqual({ text: 'Regula-se pela lei vigente.' });
+    expect(cleanStfText('Prevalece a competência. [Tese definida na AP 937 QO.]')).toEqual({ text: 'Prevalece a competência.' });
+    expect(cleanStfText('Quanto à tarifa flexível. Aplicação em ')).toEqual({ text: 'Quanto à tarifa flexível.' });
+    expect(cleanStfText('A Súmula Vinculante 30 está pendente de publicação. Mapa do Site')).toEqual({ text: '' });
   });
 });
