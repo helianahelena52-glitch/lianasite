@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import AccountPanel from '@/components/AccountPanel';
 import BackupPanel from '@/components/BackupPanel';
 import OfflinePanel from '@/components/OfflinePanel';
@@ -13,6 +14,7 @@ export default function Conta() {
       <AccountPanel />
       <BackupPanel />
       <OfflinePanel catalog={getCatalog().map((l) => ({ id: l.id, short: l.short }))} />
+      <p className="m-0 text-sm text-mut"><Link href="/privacidade/">Política de privacidade</Link></p>
     </div>
   );
 }

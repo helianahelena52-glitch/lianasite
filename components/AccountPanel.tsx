@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 type SyncMod = typeof import('@/lib/sync');
@@ -21,6 +22,7 @@ export default function AccountPanel() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const act = async (f: () => Promise<void>) => {
     setBusy(true); setErr('');
     try { await f(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
@@ -52,7 +54,17 @@ export default function AccountPanel() {
           <div className="flex flex-wrap gap-2">
             <button className="btn btn-sm" disabled={busy || status.phase === 'syncing'} onClick={() => act(() => mod!.syncNow())}>Sincronizar agora</button>
             <button className="btn-alt btn-sm" disabled={busy} onClick={() => act(() => mod!.signOut())}>Sair</button>
+            {!confirming && <button className="btn-alt btn-sm" disabled={busy} onClick={() => setConfirming(true)}>Excluir conta</button>}
           </div>
+          {confirming && (
+            <div className="grid gap-2" role="group" aria-label="Confirmar exclusão da conta">
+              <p className="m-0 text-sm">A conta e o progresso guardado no servidor serão apagados e não há como desfazer. O que está neste aparelho continua aqui.</p>
+              <div className="flex flex-wrap gap-2">
+                <button className="btn btn-sm" disabled={busy} onClick={() => act(async () => { await mod!.deleteAccount(); setConfirming(false); setSent(false); })}>Excluir definitivamente</button>
+                <button className="btn-alt btn-sm" disabled={busy} onClick={() => setConfirming(false)}>Cancelar</button>
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -80,6 +92,7 @@ export default function AccountPanel() {
         </>
       )}
       {err && <p role="alert" className="m-0 text-sm text-acc">{err}</p>}
+      <p className="m-0 text-sm text-mut">Saiba o que é guardado na <Link href="/privacidade/">política de privacidade</Link>.</p>
     </section>
   );
 }

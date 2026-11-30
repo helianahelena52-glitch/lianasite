@@ -194,3 +194,18 @@ export async function signOut() {
   await saveMeta();
   setStatus({ phase: 'signed-out', email: undefined });
 }
+
+/** Apaga a conta e tudo o que está no servidor. O progresso continua neste aparelho. */
+export async function deleteAccount() {
+  const sb = supabase();
+  if (!sb || !session) throw new Error('Entre na conta antes de excluí-la.');
+  clearTimeout(pushT);
+  await running; // não apaga no meio de um envio
+  const { error } = await sb.rpc('delete_own_account');
+  if (error) throw new Error(error.message);
+  // O usuário não existe mais no servidor: encerra só a sessão local.
+  await sb.auth.signOut({ scope: 'local' });
+  meta = { userId: null, lastPull: null, ts: {}, pending: {} };
+  await saveMeta();
+  setStatus({ phase: 'signed-out', email: undefined });
+}

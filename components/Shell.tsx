@@ -80,6 +80,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </nav>
         <p className="mt-auto hidden px-2.5 text-xs opacity-70 lg:block">
           Texto das páginas oficiais do Planalto. Leis federais são de domínio público (Lei 9.610/98, art. 8º, IV).
+          <Link href="/privacidade/" className="mt-2 block text-onb">Privacidade</Link>
         </p>
       </aside>
       <main id="conteudo" className="min-w-0">{children}</main>

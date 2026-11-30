@@ -49,3 +49,17 @@ create trigger user_records_lww before insert or update on public.user_records
 -- Limite de tamanho por registro (protege contra abuso da conta gratuita).
 alter table public.user_records drop constraint if exists user_records_value_size;
 alter table public.user_records add constraint user_records_value_size check (pg_column_size(value) < 65536);
+
+-- Exclusão da conta pela própria pessoa (LGPD, art. 18). Apaga o usuário que está conectado;
+-- os registros dele em user_records são apagados junto (on delete cascade).
+create or replace function public.delete_own_account() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'não autenticado';
+  end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;
