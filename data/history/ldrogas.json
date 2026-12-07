@@ -1,0 +1,68 @@
+[
+ {
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "unitId": "ldrogas:art63:p4",
+    "artKey": "63",
+    "type": "changed",
+    "before": "Transitada em julgado a sentença condenatória, o juiz do processo, de ofício ou a requerimento do Ministério Público, remeterá à Senad relação dos bens, direitos e valores declarados perdidos em favor da União, indicando, quanto aos bens, o local em que se encontram e a entidade ou o órgão em cujo poder estejam, para os fins de sua destinação nos termos da legislação vigente.",
+    "after": "Transitada em julgado a sentença condenatória, o juiz do processo, de ofício ou a requerimento do Ministério Público, remeterá ao Ministério da Justiça relação dos bens, direitos e valores declarados perdidos em favor da União, indicando, quanto aos bens, o local em que se encontram e a entidade ou o órgão em cujo poder estejam, para os fins de sua destinação nos termos da legislação vigente.",
+    "notesBefore": [],
+    "notesAfter": [
+     "(Redação dada pela Medida Provisória nº 1.405, de 2026)"
+    ]
+   },
+   {
+    "unitId": "ldrogas:art63:p4-A:iII",
+    "artKey": "63",
+    "type": "changed",
+    "before": "determinar, no caso de imóveis, o registro de propriedade em favor da União no cartório de registro de imóveis competente, nos termos do caput e do parágrafo único do art. 243 da Constituição Federal, afastada a responsabilidade de terceiros prevista no inciso VI do caput do art. 134 da Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional), bem como determinar à Secretaria de Coordenação e Governança do Patrimônio da União a incorporação e entrega do imóvel, tornando-o livre e desembaraçado de quaisquer ônus para sua destinação.",
+    "after": "determinar, no caso de imóveis, o registro de propriedade em favor da União no cartório de registro de imóveis competente, nos termos do art. 243 da Constituição, afastada a responsabilidade de terceiros prevista no art. 134, caput, inciso VI, da Lei nº 5.172, de 25 de outubro de 1966 – Código Tributário Nacional, bem como determinar à Secretaria do Patrimônio da União do Ministério da Gestão e da Inovação em Serviços Públicos, quando não for o caso de alienação, a incorporação e entrega do imóvel, tornando-o livre e desembaraçado de quaisquer ônus para sua destinação.",
+    "notesBefore": [
+     "(Incluído pela Lei nº 13.886, de 2019)"
+    ],
+    "notesAfter": [
+     "(Redação dada pela Medida Provisória nº 1.405, de 2026)"
+    ]
+   },
+   {
+    "unitId": "ldrogas:art63-C",
+    "artKey": "63-C",
+    "type": "changed",
+    "before": "Compete à Senad, do Ministério da Justiça e Segurança Pública, proceder à destinação dos bens apreendidos e não leiloados em caráter cautelar, cujo perdimento seja decretado em favor da União, por meio das seguintes modalidades:",
+    "after": "Compete ao Ministério da Justiça proceder à destinação dos bens apreendidos e não leiloados em caráter cautelar, cujo perdimento seja decretado em favor da União, por meio das seguintes modalidades:",
+    "notesBefore": [
+     "(Incluído pela Lei nº 13.886, de 2019)"
+    ],
+    "notesAfter": [
+     "(Redação dada pela Medida Provisória nº 1.405, de 2026)"
+    ]
+   },
+   {
+    "unitId": "ldrogas:art63-C:p7",
+    "artKey": "63-C",
+    "type": "changed",
+    "before": "A Senad, do Ministério da Justiça e Segurança Pública, pode celebrar convênios ou instrumentos congêneres com órgãos e entidades da União, dos Estados, do Distrito Federal ou dos Municípios, bem como com comunidades terapêuticas acolhedoras, a fim de dar imediato cumprimento ao estabelecido neste artigo.",
+    "after": "O Ministério da Justiça pode celebrar convênios ou instrumentos congêneres com órgãos e entidades da União, dos Estados, do Distrito Federal ou dos Municípios, bem como com comunidades terapêuticas acolhedoras, a fim de dar imediato cumprimento ao estabelecido neste artigo.",
+    "notesBefore": [
+     "(Incluído pela Lei nº 13.886, de 2019)"
+    ],
+    "notesAfter": [
+     "(Redação dada pela Medida Provisória nº 1.405, de 2026)"
+    ]
+   },
+   {
+    "unitId": "ldrogas:art64",
+    "artKey": "64",
+    "type": "changed",
+    "before": "A União, por intermédio da Senad, poderá firmar convênio com os Estados, com o Distrito Federal e com organismos orientados para a prevenção do uso indevido de drogas, a atenção e a reinserção social de usuários ou dependentes e a atuação na repressão à produção não autorizada e ao tráfico ilícito de drogas, com vistas na liberação de equipamentos e de recursos por ela arrecadados, para a implantação e execução de programas relacionados à questão das drogas.",
+    "after": "A União, por intermédio do Ministério da Justiça e do Ministério da Segurança Pública, no âmbito de suas competências, poderá firmar convênio com os Estados, com o Distrito Federal e com organismos orientados para a prevenção do uso indevido de drogas, a atenção e a reinserção social de usuários ou dependentes e a atuação na repressão à produção não autorizada e ao tráfico ilícito de drogas, com vistas à liberação de equipamentos e de recursos do Fundo Nacional Antidrogas – Funad, para a implantação e execução de programas relacionados à questão das drogas.",
+    "notesBefore": [],
+    "notesAfter": [
+     "(Redação dada pela Medida Provisória nº 1.405, de 2026)"
+    ]
+   }
+  ]
+ }
+]
